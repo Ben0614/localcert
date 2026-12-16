@@ -1,0 +1,16 @@
+指令：PowerShell 透過 COM 讓 Excel 16.0（繁體中文）輸入並存檔，再以 parseRoster 讀取（臨時腳本，量完已刪除）｜2026-12-16 17:56｜工具：PowerShell、Bash
+獨立審查修正後重測。time-only 表示預檢會擋下並要求直接填寫
+
+Excel 顯示：18時30分 | 讀到：time-only
+Excel 顯示：18時30分15秒 | 讀到：time-only
+Excel 顯示：下午06時30分 | 讀到：time-only
+Excel 顯示：下午06時30分15秒 | 讀到：time-only
+Excel 顯示：上午09時05分 | 讀到：time-only
+Excel 顯示：18:30 | 讀到：文字「18:30」
+Excel 顯示：06:30 PM | 讀到：文字「6:30 PM」
+Excel 顯示：2026/12/12 18:30 | 讀到：日期 → 2026-12-12
+Excel 顯示：3小時 | 讀到：文字「3小時」
+Excel 顯示：-2小時 | 讀到：文字「-2小時」
+Excel 顯示：1.5小時 | 讀到：文字「1.5小時」
+Excel 顯示：12A | 讀到：文字「12A」
+Excel 顯示：3B | 讀到：文字「3B」

@@ -1,0 +1,7 @@
+指令：PowerShell 透過 COM 讓 Word 16.0 以唯讀開啟 /app 下載的檔案（單張 1 份、ZIP 內 5 份）｜2026-12-16 17:21｜工具：PowerShell
+第 6 列姓名事先改成 <b>張&範例</b>，檢查特殊字元
+
+single.docx、王小明.docx、王小明-2.docx、林測試.docx、陳小美.docx、b張&範例b.docx：都能開啟，各 1 頁
+內文（single.docx）：結 業 證 書 | CERTIFICATE OF COMPLETION | 茲證明 | 王小明 | 已完成「Excel 入門工作坊」課程， | 成績合格，特頒此證，以資證明。 | 頒發日期：115年12月12日　　　　主辦單位：＿＿＿＿＿＿＿（簽章）
+內文（b張&範例b.docx）的姓名：<b>張&範例</b>
+single.docx 由 Word 匯出 PDF 後檢視，邊框、字型與排版完整

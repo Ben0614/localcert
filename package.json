@@ -10,7 +10,9 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "qa:video": "playwright test --config playwright.qa.config.ts",
+    "sonar": "npm run test -- --coverage && npx --yes @sonar/scan@5.1.0"
   },
   "dependencies": {
     "@nuxt/eslint": "^1.17.0",
@@ -22,7 +24,7 @@
     "pizzip": "^3.3.0",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-latest/xlsx-latest.tgz"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -32,5 +34,11 @@
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.4.2"
+  },
+  "overrides": {
+    "tar": "^8.1.9",
+    "readdir-glob": {
+      "minimatch": "^11.0.13"
+    }
   }
 }

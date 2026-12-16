@@ -1,0 +1,27 @@
+指令：cat 'C:/Users/cba24/AppData/Local/Temp/claude/s/093819616070/scratchpad/probe.vue'; npx eslint --stdin --stdin-filename app/pages/probe.vue < 'C:/Users/cba24/AppData/Local/Temp/claude/s/093819616070/scratchpad/probe.vue'｜時間：2026-12-16 15:43:17｜工具：Bash｜備註：故意違規的測試內容從 stdin 傳入，沒有寫進專案；exit code 1 為預期結果
+
+<script setup lang="ts">
+const name = '<img src=x onerror=alert(1)>'
+localStorage.setItem('a', name)
+window.sessionStorage.setItem('a', name)
+indexedDB.open('a')
+eval('1')
+new Function('return 1')()
+</script>
+
+<template>
+  <p v-html="name" />
+</template>
+
+C:\Users\cba24\Desktop\面試\localcert\app\pages\probe.vue
+   3:1  error  Unexpected use of 'localStorage'. 名單資料只能存在記憶體，不得存入瀏覽器儲存空間（見 CLAUDE.md 資安要求）                       no-restricted-globals
+   4:1  error  'window.sessionStorage' is restricted from being used. 名單資料只能存在記憶體，不得存入瀏覽器儲存空間（見 CLAUDE.md 資安要求）  no-restricted-properties
+   5:1  error  Unexpected use of 'indexedDB'. 名單資料只能存在記憶體，不得存入瀏覽器儲存空間（見 CLAUDE.md 資安要求）                          no-restricted-globals
+   6:1  error  `eval` can be harmful                                                                             no-eval
+   7:1  error  The Function constructor is eval                                                                  no-new-func
+  11:6  error  'v-html' directive can lead to XSS attack                                                         vue/no-v-html
+
+✖ 6 problems (6 errors, 0 warnings)
+
+
+exit code：1

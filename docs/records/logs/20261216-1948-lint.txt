@@ -1,0 +1,9 @@
+指令：npm run lint｜2026-12-16 19:48｜工具：Bash
+修正手機頁尾並重錄 QA 影片後的檢查（尚未 commit，基準 5ffe145）
+
+
+> lint
+> eslint .
+
+
+exit code：0

@@ -1,0 +1,5 @@
+指令：npx nuxi typecheck｜2026-12-16 22:51｜工具：Bash
+修正 SonarQube 指出的 4 處與另外發現的 4 處之後（尚未 commit，基準 529657f）
+
+
+exit code：0

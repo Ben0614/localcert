@@ -1,0 +1,43 @@
+指令：npm run test:e2e（作者已停用 AdGuard 防護）｜2026-12-16 17:32｜工具：Bash
+
+> test:e2e
+> playwright test
+
+[WebServer] 
+[WebServer]  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  "file:///C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/nitro-server/dist/runtime/utils/cache-driver.mjs" is imported by "virtual:#nitro-internal-virtual/storage", but could not be resolved – treating it as an external dependency.
+[WebServer] 
+
+Running 16 tests using 5 workers
+
+  ok  1 [chromium] › tests\e2e\smoke.spec.ts:3:1 › 介紹頁有預先渲染的內容 (57ms)
+  ok  2 [chromium] › tests\e2e\smoke.spec.ts:8:1 › 工具頁只在瀏覽器渲染 (839ms)
+  ok  3 [chromium] › tests\e2e\mobile.spec.ts:6:1 › 手機寬度可以走完流程，整頁不會左右捲動 (1.2s)
+  ok  5 [chromium] › tests\e2e\security.spec.ts:20:1 › 完整流程沒有對外請求 (1.9s)
+  ok  4 [chromium] › tests\e2e\workflow.spec.ts:5:1 › 正常流程：從介紹頁走到下載 ZIP 與模擬寄送 (2.5s)
+  ok  8 [chromium] › tests\e2e\workflow.spec.ts:68:1 › 異常流程：擋住有問題的名單，就地修正後繼續 (934ms)
+  ok  6 [chromium] › tests\e2e\leaving.spec.ts:5:1 › 產生途中可以取消，不會下載，之後可以重新開始 (3.2s)
+  ok  7 [chromium] › tests\e2e\security.spec.ts:35:1 › 名單不留在儲存空間 (1.7s)
+  ok  9 [chromium] › tests\e2e\workflow.spec.ts:115:1 › 重複的資料可以確認保留 (551ms)
+  ok 11 [chromium] › tests\e2e\security.spec.ts:51:1 › 重新整理後沒有先前的資料 (516ms)
+  ok 10 [chromium] › tests\e2e\leaving.spec.ts:28:1 › 離開前先確認，確認後清空資料 (789ms)
+  ok 12 [chromium] › tests\e2e\workflow.spec.ts:123:1 › 上傳失敗時顯示中文原因，並保留原本的檔案 (561ms)
+  ok 14 [chromium] › tests\e2e\leaving.spec.ts:61:1 › 沒有上傳名單時，離開不會提醒 (444ms)
+  ok 13 [chromium] › tests\e2e\security.spec.ts:59:1 › 名單中的 HTML 只顯示為文字，不會執行 (984ms)
+  ok 15 [chromium] › tests\e2e\workflow.spec.ts:139:1 › 更換名單前先確認，取消時保留修改 (795ms)
+  ok 16 [chromium] › tests\e2e\workflow.spec.ts:158:1 › 沒有選擇 Email 欄時不顯示模擬寄送 (648ms)
+
+  16 passed (13.6s)
+結束代碼：0

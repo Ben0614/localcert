@@ -1,0 +1,6 @@
+指令：npm audit｜2026-12-16 19:07｜工具：Bash
+SheetJS 改用固定版本網址後重跑（尚未 commit，基準 2fbd54b）
+
+found 0 vulnerabilities
+
+exit code：0

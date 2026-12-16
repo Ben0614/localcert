@@ -1,0 +1,150 @@
+指令：npx vitest run tests/unit/template.test.ts tests/unit/roster.test.ts --reporter=verbose｜2026-12-16 22:50｜工具：Bash
+修正另外 3 處之前，新測試應失敗
+
+
+ RUN  v5.1.2 C:/Users/cba24/Desktop/面試/localcert
+
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 範例名單 19ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 夾雜空白列時不遺漏學員，列號與 Excel 相同 34ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 拒絕：只有欄名 9ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 拒絕：空的工作表 9ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 拒絕：欄名重複 5ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 拒絕：缺少欄名 7ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 拒絕：超過 500 人 20ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 拒絕：超過 100 欄 5ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 剛好 500 人可以使用 14ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 忽略沒有欄名也沒有資料的欄 6ms
+ ✓ tests/unit/roster.test.ts > 讀取名單 > 檔案沒有記錄範圍時，不會默默漏掉後面的列 30ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 日期 視為日期 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 民國年 視為日期 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 民國年全名 視為日期 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 日期加時間 視為日期 6ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 長日期 視為日期 5ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 年月 視為日期 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 讀不到格式代碼的東亞日期仍視為日期 10ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 開頭為零的編號 使用顯示的文字 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 一般數字 使用顯示的文字 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 小數 使用顯示的文字 4ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > 範例範本有三個變數 28ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > 自訂變數與重複的變數 18ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > 包含頁首的變數 41ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > Word 把變數拆成多段 17ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 時間 使用顯示的文字 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 時數 使用顯示的文字 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 直接輸入的民國年 使用顯示的文字 5ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 空白、換行與控制字元 使用顯示的文字 2ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > HTML 使用顯示的文字 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 通用格式加上文字：3小時 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 通用格式加上文字：共3小時 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 通用格式加上文字：1.5 hr 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 通用格式加上文字：-2小時 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 通用格式加上文字：0小時 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 通用格式加上文字：負2 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 通用格式加上文字：3少 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 通用格式加上文字：General 3 5ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 中文時間不會變成 1899 年 43ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 地區代碼不會變成 $：12小時（[$-404]0"小時"） 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 地區代碼不會變成 $：12小時（[$-404]General"小時"） 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 地區代碼不會變成 $：1,200（[$-zh-TW]#,##0） 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 地區代碼不會變成 $：NT$12（[$NT$-404]#,##0） 3ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > 變數名稱中間可以有符號 22ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 沒有變數 6ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 全形括號 6ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 混用括號 6ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 原始 XML 5ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 迴圈 6ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 空白後的特殊標記 6ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 點 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 變更分隔符號 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 空的括號 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 沒有關閉 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 雙層括號 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 章節附註中的變數 6ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 全形括號 7ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 原始 XML 6ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 迴圈 5ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 沒有關閉 4ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 一般變數可以使用 18ms
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 變數放在文件屬性欄位 17ms
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 有大量沒有結尾的屬性欄位標記時不會卡住 206ms
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 舊版文字藝術師中的變數（半形） 18ms
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 舊版文字藝術師中的變數（全形） 12ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 文字儲存格套用地區代碼時，不會變成 #NUM!：王老師 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 文字儲存格套用地區代碼時，不會變成 #NUM!：無 5ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 文字儲存格套用地區代碼時，不會變成 #NUM!：請假 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 文字儲存格套用地區代碼時，不會變成 #NUM!：王小明 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 中文數字 標記為無法讀取 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 中文數字加單位 標記為無法讀取 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 中文數字的時間 標記為無法讀取 4ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 上午/下午的時間擋下，同時有日期時只保留日期 8ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 引號中的 aaa 不是星期格式 3ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 方括號中的內容不會影響日期與星期的判斷 6ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 格式代碼有大量未成對的「[」時不會卡住 29ms
+ × tests/unit/roster.test.ts > 讀取儲存格 > 格式代碼有大量未成對的「[$-」時不會卡住 28211ms
+   → expected 28183.6187 to be less than 2000
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 移除不完整的 Unicode 字元，保留完整的罕用字 0ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 只有看不見的字元視為空白 56ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 中文星期 標記為無法讀取 44ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 英文星期 標記為無法讀取 38ms
+ ✓ tests/unit/roster.test.ts > 讀取儲存格 > 公式錯誤標記為無法讀取 55ms
+ × tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > docProps/app.xml 有大量不完整的文字標記時不會卡住（處理文字） 11972ms
+   → expected 11962.2284 to be less than 2000
+ × tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > word/styles.xml 有大量不完整的文字標記時不會卡住（檢查不支援的位置） 23148ms
+   → expected 23141.882600000004 to be less than 2000
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 內文不完整 2ms
+ ✓ tests/unit/template.test.ts > 忽略文件屬性的括號 > 內文改名後不要求屬性中的舊變數 7ms
+ ✓ tests/unit/template.test.ts > 忽略文件屬性的括號 > 屬性是「茲證明{姓名」也能產生 17ms
+ ✓ tests/unit/template.test.ts > 忽略文件屬性的括號 > 屬性是「｛姓名｝ 結業證書」也能產生 18ms
+ ✓ tests/unit/template.test.ts > 忽略文件屬性的括號 > 屬性有大量特殊字元時不會卡住 12ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 填入所有變數，檔案有壓縮 14ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 大括號內有前後空白 11ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 大括號內有不斷行空格 12ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 特殊字元以純文字保存 13ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 缺少內容時失敗，錯誤堆疊不會印到 console 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/roster.test.ts > 讀取儲存格 > 格式代碼有大量未成對的「[$-」時不會卡住
+AssertionError: expected 28183.6187 to be less than 2000
+ ❯ tests/unit/roster.test.ts:167:39
+    165|     try { parse(bytes) }
+    166|     catch { /* 格式代碼不完整，可能會被擋下 */ }
+    167|     expect(performance.now() - start).toBeLessThan(2000)
+       |                                       ^
+    168|   })
+    169|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > docProps/app.xml 有大量不完整的文字標記時不會卡住（處理文字）
+AssertionError: expected 11962.2284 to be less than 2000
+ ❯ tests/unit/template.test.ts:129:39
+    127|     try { parse(bytes) }
+    128|     catch { /* 檔案不完整，可能會被擋下 */ }
+    129|     expect(performance.now() - start).toBeLessThan(2000)
+       |                                       ^
+    130|   })
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > word/styles.xml 有大量不完整的文字標記時不會卡住（檢查不支援的位置）
+AssertionError: expected 23141.882600000004 to be less than 2000
+ ❯ tests/unit/template.test.ts:129:39
+    127|     try { parse(bytes) }
+    128|     catch { /* 檔案不完整，可能會被擋下 */ }
+    129|     expect(performance.now() - start).toBeLessThan(2000)
+       |                                       ^
+    130|   })
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 91 passed (94)
+   Start at  22:50:33
+   Duration  36.38s (tests 99%, import 1%)
+
+
+exit code：1

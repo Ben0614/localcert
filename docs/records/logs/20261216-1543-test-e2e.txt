@@ -1,0 +1,17 @@
+指令：npm run test:e2e｜時間：2026-12-16 15:43:30｜工具：Bash
+
+
+> test:e2e
+> playwright test
+
+[WebServer] [warn] The `css.devSourcemap` option is deprecated. Please use `dev.sourcemap.css` instead.
+[WebServer] [warn] The `css.devSourcemap` option is deprecated. Please use `dev.sourcemap.css` instead.
+[WebServer] [warn] "file:///C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/nitro-server/dist/runtime/utils/cache-driver.mjs" is imported by "virtual:#nitro-internal-virtual/storage", but could not be resolved – treating it as an external dependency.
+
+Running 2 tests using 1 worker
+(node:31132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+··
+  2 passed (9.0s)
+
+exit code：0

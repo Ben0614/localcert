@@ -1,0 +1,71 @@
+指令：node probe.cjs（規劃階段的一次性探測腳本，內容附在最後）｜時間：2026-12-16 16:10｜工具：Bash
+註：第一次執行因腳本要求 SheetJS 寫出 A1:XFD1048576 的整張表而卡住，已中止；改為直接修改 XML 後重跑，以下是重跑的完整輸出。
+
+## core.xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>結業證書範本</dc:title><dc:creator>LocalCert</dc:creator><dc:description>證書範本：{姓名}、{課程}、{日期} 會由系統替換</dc:description><cp:lastModifiedBy>Un-named</cp:lastModifiedBy><cp:revision>1</cp:revision><dcterms:created xsi:type="dcterms:W3CDTF">2026-12-16T06:43:03.063Z</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">2026-12-16T06:43:03.064Z</dcterms:modified></cp:coreProperties>
+
+## 範本變數（各部件）
+word/settings.xml 
+docProps/core.xml {姓名} {課程} {日期}
+docProps/app.xml 
+docProps/custom.xml 
+word/document.xml {姓名} {課程} {日期}
+word/footnotes.xml 
+
+## 範本寫法
+全形 | 解析成功 | N茲證明｛姓名｝已完成 => N茲證明｛姓名｝已完成
+左全形右半形 | 丟出錯誤 | unopened_tag
+未關閉 | 丟出錯誤 | unclosed_tag
+拆成兩個 run | 解析成功 | N茲證明{姓名}已完成 => N茲證明王&<b>已完
+{@姓名} | 解析成功 | N茲證明{@姓名}已完 => N茲證明已完成「c」課
+{#姓名}{/姓名} | 解析成功 | N茲證明{#姓名}x{ => N茲證明x已完成「c」
+{ 姓名 } | 解析成功 | N茲證明{ 姓名 }已 => N茲證明undefin
+空 {} | 解析成功 | N茲證明{}已完成「{ => N茲證明undefin
+{/} | 丟出錯誤 | unopened_loop
+{@姓名} 帶 XML 值 => 輸出含未跳脫的 XML： true
+{ 姓名 } 用含空白的 key => N茲證明王已完成「c」
+缺值 => N茲證明undefined已
+
+## Excel
+不限列數讀到的範圍 A1:XFD1048576
+宣告範圍 A1:XFD1048576，sheetRows:502 讀到的範圍 A1:D2 2 ms
+raw:true  [["日期","學號","空",""],[46368,7,"  ","x"],["","","",""]]
+raw:false [["日期","學號","空",""],["2026-12-12","007","  ","x"],["","","",""]]
+自訂格式 年月日 [{"日期":"2026年12月12日"}]
+非 xlsx 的純文字也能被 SheetJS 解析： [{"a":1,"b":2}]
+
+## zip 宣告大小
+壓縮後 58440 宣告解壓後 60000000 載入（未解壓） 0 ms
+
+## 批次 1000 份（Node，非瀏覽器）
+產生 4517 ms，單份最慢 31.4 ms
+打包 79 ms， 10.1 MB
+exit code：0
+
+## 探測腳本
+const r=require('node:module').createRequire(process.cwd()+'/x.js');const fs=require('fs');
+const X=r('xlsx'),PizZip=r('pizzip'),D=r('docxtemplater'),JSZip=r('jszip');
+const b=fs.readFileSync('public/samples/certificate-template.docx');
+const opt={errorLogging:false};
+const variant=(p,fn)=>{const z=new PizZip(b);z.file(p,fn(z.file(p).asText()));return z};
+console.log('## core.xml\n'+new PizZip(b).file('docProps/core.xml').asText().slice(0,780));
+console.log('\n## 範本變數（各部件）');const d0=new D(new PizZip(b),opt);for(const f of d0.getTemplatedFiles())console.log(f,(d0.getFullText(f).match(/\{[^{}]*\}/g)||[]).join(' '));
+console.log('\n## 範本寫法');
+const doc='word/document.xml';
+for(const [n,to] of [['全形','｛姓名｝'],['左全形右半形','｛姓名}'],['未關閉','{姓名'],['拆成兩個 run','{姓</w:t></w:r><w:r><w:t>名}'],['{@姓名}','{@姓名}'],['{#姓名}{/姓名}','{#姓名}x{/姓名}'],['{ 姓名 }','{ 姓名 }'],['空 {}','{}'],['{/}','{/}']]){
+ try{const d=new D(variant(doc,t=>t.replace('{姓名}',to)),opt);const before=d.getFullText().slice(31,42);d.render({'姓名':'王&<b>','課程':'c','日期':'d'});console.log(n,'| 解析成功 |',before,'=>',d.getFullText().slice(31,42))}catch(e){console.log(n,'| 丟出錯誤 |',(e.properties?.errors||[e]).map(q=>q.properties?.id||q.message).join(','))}}
+try{const d=new D(variant(doc,t=>t.replace('{姓名}','{@姓名}')),opt);d.render({'姓名':'<w:p><w:r><w:t>INJECT</w:t></w:r></w:p>','課程':'c','日期':'d'});console.log('{@姓名} 帶 XML 值 => 輸出含未跳脫的 XML：',d.getZip().file(doc).asText().includes('<w:t>INJECT</w:t>'))}catch(e){console.log('raw xml err',e.message)}
+{const d=new D(variant(doc,t=>t.replace('{姓名}','{ 姓名 }')),opt);d.render({' 姓名 ':'王','課程':'c','日期':'d'});console.log('{ 姓名 } 用含空白的 key =>',d.getFullText().slice(31,42))}
+{const d=new D(new PizZip(b),opt);d.render({'課程':'c','日期':'d'});console.log('缺值 =>',d.getFullText().slice(31,45))}
+console.log('\n## Excel');
+const ws=X.utils.aoa_to_sheet([['日期','學號','空',''],[46368,7,'  ','x'],[]]);ws.A2.z='m/d/yy';ws.B2.z='000';
+const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'s');const z0=new PizZip(X.write(wb,{type:'buffer',bookType:'xlsx'}));const sp='xl/worksheets/sheet1.xml';
+// 直接改 XML 假造超大範圍：宣告範圍加上最遠一格有值
+z0.file(sp,z0.file(sp).asText().replace(/<dimension ref="[^"]*"\/>/,'<dimension ref="A1:XFD1048576"/>').replace('</sheetData>','<row r="1048576"><c r="XFD1048576"><v>1</v></c></row></sheetData>'));const buf=z0.generate({type:'nodebuffer'});
+console.log('不限列數讀到的範圍',X.read(buf).Sheets.s['!ref']);
+let t=performance.now();const s=X.read(buf,{dateNF:'yyyy-mm-dd',sheetRows:502}).Sheets.s;console.log('宣告範圍 A1:XFD1048576，sheetRows:502 讀到的範圍',s['!ref'],Math.round(performance.now()-t),'ms');
+s['!ref']='A1:D3';console.log('raw:true ',JSON.stringify(X.utils.sheet_to_json(s,{header:1,defval:''})));console.log('raw:false',JSON.stringify(X.utils.sheet_to_json(s,{header:1,defval:'',raw:false})));
+const ws2=X.utils.aoa_to_sheet([['日期'],[46368]]);ws2.A2.z='yyyy"年"m"月"d"日"';const w2=X.utils.book_new();X.utils.book_append_sheet(w2,ws2,'s');console.log('自訂格式 年月日',JSON.stringify(X.utils.sheet_to_json(X.read(X.write(w2,{type:'buffer'}),{dateNF:'yyyy-mm-dd'}).Sheets.s,{raw:false})));
+console.log('非 xlsx 的純文字也能被 SheetJS 解析：',JSON.stringify(X.utils.sheet_to_json(X.read(Buffer.from('a,b\n1,2')).Sheets.Sheet1)));
+console.log('\n## zip 宣告大小');const big=new PizZip();big.file('a.xml','0'.repeat(60e6));const bz=big.generate({type:'uint8array',compression:'DEFLATE'});t=performance.now();const z=new PizZip(bz);console.log('壓縮後',bz.length,'宣告解壓後',z.files['a.xml']._data.uncompressedSize,'載入（未解壓）',Math.round(performance.now()-t),'ms');
+(async()=>{console.log('\n## 批次 1000 份（Node，非瀏覽器）');let max=0;t=performance.now();const zip=new JSZip();for(let k=0;k<1000;k++){const a=performance.now();const d=new D(new PizZip(b),opt);d.render({'姓名':'王'+k,'課程':'c','日期':'d'});zip.file(k+'.docx',d.getZip().generate({type:'uint8array',compression:'DEFLATE'}));max=Math.max(max,performance.now()-a)}console.log('產生',Math.round(performance.now()-t),'ms，單份最慢',max.toFixed(1),'ms');t=performance.now();const o=await zip.generateAsync({type:'uint8array'});console.log('打包',Math.round(performance.now()-t),'ms，',(o.length/1e6).toFixed(1),'MB')})();

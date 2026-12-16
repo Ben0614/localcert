@@ -1,0 +1,136 @@
+指令：TZ=<時區> node probe3.cjs（重現第二次計畫審閱意見，內容附在最後）｜時間：2026-12-16 16:26｜工具：Bash
+
+===== TZ=Asia/Taipei
+## 1 文件屬性中的變數
+docProps/core.xml {姓名} {課程} {日期}
+word/document.xml {學員} {課程} {日期}
+屬性變數補空字串 => 證書範本：、c、d 會由系統替換
+
+## 5、10 範本標記
+{姓名} | 一般設定： 解析成功，輸出 TION茲證明王已完成「課」課程，成績合格，特頒 | 掃描設定讀到： N茲證明{姓名}已完成
+｛姓名} | 一般設定： 丟錯 unopened_tag | 掃描設定讀到： N茲證明｛姓名}已完成
+{姓名 | 一般設定： 丟錯 unclosed_tag | 掃描設定讀到： N茲證明{姓名已完成「
+{#姓名} | 一般設定： 丟錯 unclosed_loop | 掃描設定讀到： N茲證明{#姓名}已完
+{@姓名} | 一般設定： 解析成功，輸出 TION茲證明已完成「課」課程，成績合格，特頒此 | 掃描設定讀到： N茲證明{@姓名}已完
+{{姓名}} | 一般設定： 丟錯 duplicate_open_tag,duplicate_close_tag | 掃描設定讀到： N茲證明{{姓名}}已
+{.} | 一般設定： 解析成功，輸出 TION茲證明[object Object]已完 | 掃描設定讀到： N茲證明{.}已完成「
+{=[[ ]]=} | 一般設定： 解析成功，輸出 TION茲證明已完成「{課程}」課程，成績合格， | 掃描設定讀到： N茲證明{=[[ ]]
+{姓名/單位} | 一般設定： 解析成功，輸出 TION茲證明王已完成「課」課程，成績合格，特頒 | 掃描設定讀到： N茲證明{姓名/單位}
+章節附註 {姓名} 輸出後仍在： true
+
+## 6 內容類型
+application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml
+
+## 4 列數上限
+dimension 正確 {"sheetRows":5001,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 100 !ref A1:A101 !fullref A1:A6000
+dimension 正確 {"nodim":true,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"sheetRows":0,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 101 !ref A1:A6000 !fullref undefined
+沒有 dimension {"sheetRows":5001,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 100 !ref A1:A101 !fullref undefined
+沒有 dimension {"nodim":true,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"sheetRows":0,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 101 !ref A1:A6000 !fullref undefined
+dimension 寫成 A1 {"sheetRows":5001,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 100 !ref A1:A101 !fullref undefined
+dimension 寫成 A1 {"nodim":true,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"sheetRows":0,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 101 !ref A1:A6000 !fullref undefined
+尾端只有格式的空白列到 9000 {"sheetRows":5001,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 100 !ref A1:A101 !fullref undefined
+尾端只有格式的空白列到 9000 {"nodim":true,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"sheetRows":0,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 101 !ref A1:A6000 !fullref undefined
+
+## 2 日期，TZ= undefined
+m/d/yy => t=d w=12/12/26 z=m/d/yy v=2026-12-12T00:00:00.000Z
+yyyy/m/d => t=d w=2026/12/12 z=yyyy/m/d v=2026-12-12T00:00:00.000Z
+yyyy"年"m"月"d"日" => t=d w=2026年12月12日 z=yyyy"年"m"月"d"日" v=2026-12-12T00:00:00.000Z
+[$-404]e/m/d => t=d w=2026/12/12 z=[$-404]e/m/d v=2026-12-12T00:00:00.000Z
+[DBNum1][$-404]yyyy"年"m"月"d"日" => t=d w=2026年12月12日 z=[DBNum1][$-404]yyyy"年"m"月"d"日" v=2026-12-12T00:00:00.000Z
+[$-404]yyyy/m/d aaaa => t=d w=2026/12/12 aaaa z=[$-404]yyyy/m/d aaaa v=2026-12-12T00:00:00.000Z
+m/d/yy h:mm => t=d w=12/12/26 0:00 z=m/d/yy h:mm v=2026-12-12T00:00:00.000Z
+h:mm => t=d w=18:00 z=h:mm v=1899-12-31T18:00:00.000Z
+內建代碼 27 => t=d w=12/12/26 z=undefined v=2026-12-12T00:00:00.000Z
+內建代碼 57 => t=d w=12/12/26 z=undefined v=2026-12-12T00:00:00.000Z
+1904 系統 => t=d w=12/12/26 z=undefined v=2026-12-12T00:00:00.000Z
+
+## 9 公式錯誤
+cell {"t":"e","v":42,"w":"#N/A"} sheet_to_json [{"姓名":"","x":"1"}]
+
+## 輸出大小
+預設 35376 bytes，範本 9821
+DEFLATE 9962 bytes，範本 9821
+exit code：0
+
+===== TZ=America/New_York
+## 1 文件屬性中的變數
+docProps/core.xml {姓名} {課程} {日期}
+word/document.xml {學員} {課程} {日期}
+屬性變數補空字串 => 證書範本：、c、d 會由系統替換
+
+## 5、10 範本標記
+{姓名} | 一般設定： 解析成功，輸出 TION茲證明王已完成「課」課程，成績合格，特頒 | 掃描設定讀到： N茲證明{姓名}已完成
+｛姓名} | 一般設定： 丟錯 unopened_tag | 掃描設定讀到： N茲證明｛姓名}已完成
+{姓名 | 一般設定： 丟錯 unclosed_tag | 掃描設定讀到： N茲證明{姓名已完成「
+{#姓名} | 一般設定： 丟錯 unclosed_loop | 掃描設定讀到： N茲證明{#姓名}已完
+{@姓名} | 一般設定： 解析成功，輸出 TION茲證明已完成「課」課程，成績合格，特頒此 | 掃描設定讀到： N茲證明{@姓名}已完
+{{姓名}} | 一般設定： 丟錯 duplicate_open_tag,duplicate_close_tag | 掃描設定讀到： N茲證明{{姓名}}已
+{.} | 一般設定： 解析成功，輸出 TION茲證明[object Object]已完 | 掃描設定讀到： N茲證明{.}已完成「
+{=[[ ]]=} | 一般設定： 解析成功，輸出 TION茲證明已完成「{課程}」課程，成績合格， | 掃描設定讀到： N茲證明{=[[ ]]
+{姓名/單位} | 一般設定： 解析成功，輸出 TION茲證明王已完成「課」課程，成績合格，特頒 | 掃描設定讀到： N茲證明{姓名/單位}
+章節附註 {姓名} 輸出後仍在： true
+
+## 6 內容類型
+application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml
+
+## 4 列數上限
+dimension 正確 {"sheetRows":5001,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 100 !ref A1:A101 !fullref A1:A6000
+dimension 正確 {"nodim":true,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"sheetRows":0,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 101 !ref A1:A6000 !fullref undefined
+沒有 dimension {"sheetRows":5001,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 100 !ref A1:A101 !fullref undefined
+沒有 dimension {"nodim":true,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"sheetRows":0,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 101 !ref A1:A6000 !fullref undefined
+dimension 寫成 A1 {"sheetRows":5001,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 100 !ref A1:A101 !fullref undefined
+dimension 寫成 A1 {"nodim":true,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"sheetRows":0,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 101 !ref A1:A6000 !fullref undefined
+尾端只有格式的空白列到 9000 {"sheetRows":5001,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 100 !ref A1:A101 !fullref undefined
+尾端只有格式的空白列到 9000 {"nodim":true,"type":"array","cellNF":false,"cellHTML":true,"cellFormula":true,"cellStyles":false,"cellText":true,"cellDates":false,"sheetStubs":false,"sheetRows":0,"bookDeps":false,"bookSheets":false,"bookProps":false,"bookFiles":false,"bookVBA":false,"password":"","WTF":false,"xlmeta":{"Types":[{"name":"XLDAPR"}],"Cell":[{"type":"XLDAPR","index":0}],"Value":[]}} 人數 101 !ref A1:A6000 !fullref undefined
+
+## 2 日期，TZ= undefined
+m/d/yy => t=d w=12/12/26 z=m/d/yy v=2026-12-12T00:00:00.000Z
+yyyy/m/d => t=d w=2026/12/12 z=yyyy/m/d v=2026-12-12T00:00:00.000Z
+yyyy"年"m"月"d"日" => t=d w=2026年12月12日 z=yyyy"年"m"月"d"日" v=2026-12-12T00:00:00.000Z
+[$-404]e/m/d => t=d w=2026/12/12 z=[$-404]e/m/d v=2026-12-12T00:00:00.000Z
+[DBNum1][$-404]yyyy"年"m"月"d"日" => t=d w=2026年12月12日 z=[DBNum1][$-404]yyyy"年"m"月"d"日" v=2026-12-12T00:00:00.000Z
+[$-404]yyyy/m/d aaaa => t=d w=2026/12/12 aaaa z=[$-404]yyyy/m/d aaaa v=2026-12-12T00:00:00.000Z
+m/d/yy h:mm => t=d w=12/12/26 0:00 z=m/d/yy h:mm v=2026-12-12T00:00:00.000Z
+h:mm => t=d w=18:00 z=h:mm v=1899-12-31T18:00:00.000Z
+內建代碼 27 => t=d w=12/12/26 z=undefined v=2026-12-12T00:00:00.000Z
+內建代碼 57 => t=d w=12/12/26 z=undefined v=2026-12-12T00:00:00.000Z
+1904 系統 => t=d w=12/12/26 z=undefined v=2026-12-12T00:00:00.000Z
+
+## 9 公式錯誤
+cell {"t":"e","v":42,"w":"#N/A"} sheet_to_json [{"姓名":"","x":"1"}]
+
+## 輸出大小
+預設 35376 bytes，範本 9821
+DEFLATE 9962 bytes，範本 9821
+exit code：0
+
+## 探測腳本
+const r=require('node:module').createRequire(process.cwd()+'/x.js');const fs=require('fs');const X=r('xlsx'),PizZip=r('pizzip'),D=r('docxtemplater');
+const b=fs.readFileSync('public/samples/certificate-template.docx');const doc='word/document.xml',quiet={errorLogging:false};
+const tpl=(to,parts={})=>{const z=new PizZip(b);z.file(doc,z.file(doc).asText().replace('{姓名}',to));for(const k in parts)z.file(k,parts[k]);return z};
+console.log('## 1 文件屬性中的變數');{const z=tpl('{學員}');const d=new D(z,quiet);for(const f of d.getTemplatedFiles()){const m=d.getFullText(f).match(/\{[^{}]*\}/g);if(m)console.log(f,m.join(' '))}
+d.render({學員:'王',課程:'c',日期:'d',姓名:''});console.log('屬性變數補空字串 =>',d.getZip().file('docProps/core.xml').asText().match(/<dc:description>(.*?)<\/dc:description>/)[1])}
+console.log('\n## 5、10 範本標記');const scan={...quiet,delimiters:{start:'',end:''}};
+for(const to of ['{姓名}','｛姓名}','{姓名','{#姓名}','{@姓名}','{{姓名}}','{.}','{=[[ ]]=}','{姓名/單位}']){let n;try{const d=new D(tpl(to),quiet);d.render({姓名:'王','姓名/單位':'王',課程:'課',日期:'日'});n='解析成功，輸出 '+d.getFullText().slice(28,52)}catch(e){n='丟錯 '+(e.properties?.errors||[e]).map(q=>q.properties?.id||q.message)}
+let s;try{s=new D(tpl(to),scan).getFullText().slice(31,42)}catch(e){s='丟錯 '+e.message}console.log(to,'| 一般設定：',n,'| 掃描設定讀到：',s)}
+{const z=new PizZip(b);const p='word/endnotes.xml';z.file(p,z.file(p).asText().replace('</w:endnotes>','<w:endnote w:id="9"><w:p><w:r><w:t>{姓名}</w:t></w:r></w:p></w:endnote></w:endnotes>'));const d=new D(z,quiet);d.render({姓名:'王',課程:'c',日期:'d'});console.log('章節附註 {姓名} 輸出後仍在：',d.getZip().file(p).asText().includes('{姓名}'))}
+console.log('\n## 6 內容類型');console.log(new PizZip(b).file('[Content_Types].xml').asText().match(/[^"]*document\.main\+xml/)[0],'|',new PizZip(fs.readFileSync('public/samples/students-ok.xlsx')).file('[Content_Types].xml').asText().match(/[^"]*sheet\.main\+xml/)[0]);
+const book=(ws,wbx)=>{const w=X.utils.book_new();X.utils.book_append_sheet(w,ws,'s');if(wbx)w.Workbook=wbx;return X.write(w,{type:'buffer',bookType:'xlsx'})};const sp='xl/worksheets/sheet1.xml';
+console.log('\n## 4 列數上限');{const rows=[['姓名']];for(let i=1;i<=100;i++)rows.push(['學員'+i]);const ws=X.utils.aoa_to_sheet(rows);X.utils.sheet_add_aoa(ws,[['最後一位']],{origin:'A6000'});const good=book(ws);
+for(const [n,f] of [['dimension 正確',x=>x],['沒有 dimension',x=>x.replace(/<dimension[^>]*\/>/,'')],['dimension 寫成 A1',x=>x.replace(/<dimension[^>]*\/>/,'<dimension ref="A1"/>')],['尾端只有格式的空白列到 9000',x=>x.replace(/<dimension[^>]*\/>/,'').replace('</sheetData>','<row r="9000"><c r="A9000" s="0"/></row></sheetData>')]]){const z=new PizZip(good);z.file(sp,f(z.file(sp).asText()));const g=z.generate({type:'nodebuffer'});for(const o of [{sheetRows:5001},{nodim:true}]){const s=X.read(g,o).Sheets.s;console.log(n,JSON.stringify(o),'人數',X.utils.sheet_to_json(s).length,'!ref',s['!ref'],'!fullref',s['!fullref'])}}}
+console.log('\n## 2 日期，TZ=',process.env.TZ);
+const read=(buf)=>X.read(buf,{cellDates:true,cellNF:true}).Sheets.s.A1;const show=c=>`t=${c.t} w=${c.w} z=${c.z} v=${c.v instanceof Date?c.v.toISOString():c.v}`;
+for(const f of ['m/d/yy','yyyy/m/d','yyyy"年"m"月"d"日"','[$-404]e/m/d','[DBNum1][$-404]yyyy"年"m"月"d"日"','[$-404]yyyy/m/d aaaa','m/d/yy h:mm','h:mm']){const w=X.utils.aoa_to_sheet([[f==='h:mm'?0.75:46368]]);w.A1.z=f;console.log(f,'=>',show(read(book(w))))}
+for(const id of [27,57]){const w=X.utils.aoa_to_sheet([[46368]]);w.A1.z='m/d/yy';const z=new PizZip(book(w));const st='xl/styles.xml';z.file(st,z.file(st).asText().replace(/numFmtId="14"/g,`numFmtId="${id}"`));console.log('內建代碼',id,'=>',show(read(z.generate({type:'nodebuffer'}))))}
+{const w=X.utils.aoa_to_sheet([[46368-1462]]);w.A1.z='m/d/yy';const z=new PizZip(book(w));const p='xl/workbook.xml';z.file(p,z.file(p).asText().replace(/<workbookPr[^>]*\/>/,'<workbookPr date1904="1"/>'));console.log('1904 系統 =>',show(read(z.generate({type:'nodebuffer'}))))}
+console.log('\n## 9 公式錯誤');{const w=X.utils.aoa_to_sheet([['姓名','x'],['a',1]]);w.A2={t:'e',v:42,w:'#N/A'};const s=X.read(book(w)).Sheets.s;console.log('cell',JSON.stringify(s.A2),'sheet_to_json',JSON.stringify(X.utils.sheet_to_json(s,{raw:false,defval:''})))}
+console.log('\n## 輸出大小');for(const c of [undefined,'DEFLATE']){const d=new D(new PizZip(b),quiet);d.render({姓名:'王',課程:'c',日期:'d'});console.log(c||'預設',d.getZip().generate({type:'uint8array',...(c&&{compression:c})}).length,'bytes，範本',b.length)}
+
+## 補測時區（上面兩段的 TZ 沒有生效，顯示 undefined，兩段其實是同一時區；改在 node 內設定）
+Asia/Taipei 偏移 -480 | UTC 取值 2026-12-12 | 本地取值 2026-12-12
+America/New_York 偏移 300 | UTC 取值 2026-12-12 | 本地取值 2026-12-11
+Pacific/Auckland 偏移 -780 | UTC 取值 2026-12-12 | 本地取值 2026-12-12
+exit code：0
+
+const X=require('node:module').createRequire(process.cwd()+'/x.js')('xlsx');const w=X.utils.aoa_to_sheet([[46368]]);w.A1.z='m/d/yy';const k=X.utils.book_new();X.utils.book_append_sheet(k,w,'s');const b=X.write(k,{type:'buffer',bookType:'xlsx'});
+for(const z of ['Asia/Taipei','America/New_York','Pacific/Auckland']){process.env.TZ=z;const v=X.read(b,{cellDates:true}).Sheets.s.A1.v;console.log(z,'偏移',new Date().getTimezoneOffset(),'| UTC 取值',v.toISOString().slice(0,10),'| 本地取值',v.getFullYear()+'-'+(v.getMonth()+1)+'-'+v.getDate())}

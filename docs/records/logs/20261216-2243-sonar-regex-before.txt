@@ -1,0 +1,47 @@
+指令：npx vitest run tests/unit/template.test.ts tests/unit/roster.test.ts｜2026-12-16 22:43｜工具：Bash
+修正 SonarQube 指出的正規表示式之前，新測試應失敗（基準 529657f）
+
+
+ RUN  v5.1.2 C:/Users/cba24/Desktop/面試/localcert
+
+ ❯ tests/unit/template.test.ts (35 tests | 1 failed) 7686ms
+   ❯ 忽略文件屬性的括號 (4)
+     × 屬性有大量特殊字元時不會卡住 7287ms
+ ❯ tests/unit/roster.test.ts (55 tests | 1 failed) 8447ms
+   ❯ 讀取儲存格 (44)
+     × 格式代碼有大量未成對的方括號時不會卡住 7990ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/roster.test.ts > 讀取儲存格 > 格式代碼有大量未成對的方括號時不會卡住
+AssertionError: expected 7957.834400000001 to be less than 2000
+ ❯ tests/unit/roster.test.ts:162:39
+    160|     const start = performance.now()
+    161|     parse(bytes)
+    162|     expect(performance.now() - start).toBeLessThan(2000)
+       |                                       ^
+    163|   })
+    164|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/template.test.ts > 忽略文件屬性的括號 > 屬性有大量特殊字元時不會卡住
+AssertionError: expected 7271.4263 to be less than 2000
+ ❯ tests/unit/template.test.ts:133:39
+    131|     const start = performance.now()
+    132|     parse(bytes)
+    133|     expect(performance.now() - start).toBeLessThan(2000)
+       |                                       ^
+    134|   })
+    135| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 88 passed (90)
+   Start at  22:43:59
+   Duration  8.97s (tests 97%, import 2%)
+
+
+exit code：1

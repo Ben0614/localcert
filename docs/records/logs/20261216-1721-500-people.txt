@@ -1,0 +1,17 @@
+指令：npx playwright test zz-probe --workers=1（臨時腳本，量完已刪除）與 node bg.mjs（直接控制 Edge，不經過 Playwright）｜2026-12-16 17:21｜工具：Bash
+環境：Microsoft Edge 有視窗模式、nuxt generate 靜態輸出、500 位虛構學員、範例範本
+
+== 前景 ==
+PROBE 預檢表格 500 列顯示(ms) 238
+PROBE 修改一格到畫面更新(ms) 26
+PROBE 背景分頁=false 總時間(ms) 2678 ZIP 份數 500 {"updates":47,"sample":["6／500","19／500","28／500","34／500","38／500"],"maxGap":69,"longest":67,"vis":["visible"]}
+PROBE 預檢表格 500 列顯示(ms) 448
+PROBE 修改一格到畫面更新(ms) 113
+
+== 背景分頁 ==
+第一次用 Playwright 切換分頁，visibilityState 仍是 visible，不算驗證。改用 CDP 直接開第二個分頁蓋住工具頁後：
+分頁狀態 hidden
+對照：連續 10 次 setTimeout(0) 花費 3436 ms（計時器已被瀏覽器放慢）
+背景產生 500 份 {"ms":4437,"updates":78,"vis":["hidden"],"status":"已完成 500 份，下載已開始"}
+
+說明：前景第一次測得 1426 ms、最長停頓 53 ms；上面是第二次的數字。手機沒有實測。

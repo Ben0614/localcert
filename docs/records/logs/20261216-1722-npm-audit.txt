@@ -1,0 +1,3 @@
+指令：npm audit｜2026-12-16 17:22｜工具：Bash
+found 0 vulnerabilities
+結束代碼：0

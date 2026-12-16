@@ -1,0 +1,141 @@
+指令：/code-review high main...feat/mvp｜2026-12-16 18:08｜工具：Skill（code-review）、Bash、PowerShell
+審查對象：main（da7be10）...feat/mvp（f7d13dd）。只審查，沒有修改任何程式
+
+重現方式：
+- 單元層：暫時的 Vitest 測試直接呼叫 parseTemplate、renderCertificate、parseRoster、checkRoster
+- 瀏覽器：暫時的 Playwright 測試操作 f7d13dd 的靜態輸出
+- Excel 顯示文字：PowerShell 透過 COM 以唯讀方式開啟同一個格式的 .xlsx，讀取 Range.Text
+- 暫時的測試與設定檔用完都已刪除
+
+========================================
+發現（9 項，依嚴重程度排序）
+========================================
+
+[重要 1｜已重現] 帶地區代碼的數字格式會在證書多印一個 $，預檢也不會擋下
+  位置：app/utils/roster.ts:80（readCell），formatGeneral 也有同樣問題
+  原因：SheetJS 把 [$-404] 這類地區代碼當成貨幣符號，也不會把 [DBNum1] 轉成中文數字
+  結果：見下方「數字格式」。瀏覽器走完整流程，預檢顯示「可以產生 1 張證書」，下載的 .docx 內容是「頒發日期：$12小時」
+  建議：格式化前移除 [$-xxx]；遇到 [DBNum 的數字儲存格比照時間格式擋下
+
+[重要 2｜已重現] 文件屬性中的全形括號會讓內文正確的範本被拒絕
+  位置：app/utils/template.ts:28（openTemplate 只移除半形括號）
+  結果：標題屬性含「｛姓名｝」、內文是正確的 {姓名}，畫面顯示「範本中有全形括號」，內文卻找不到。違反 template-upload 規格「忽略文件屬性中的括號」
+  未證實：原本懷疑 Word 首次存檔會自動把第一行寫進標題，用 Word 的 SaveAs2 實測沒有發生，所以只有使用者自己填過標題等屬性時才會遇到
+  建議：移除屬性括號時一併移除 ｛ 與 ｝
+
+[重要 3｜已重現] 舊版文字藝術師（VML）中的變數會原樣印在證書上
+  位置：app/utils/template.ts:78（只檢查文字節點，沒有檢查 v:textpath 的 string 屬性）
+  結果：範本另有一般變數時可以通過上傳，產生的檔案仍是 <v:textpath string="{姓名}"/>
+  限制：測試檔是手動插入 VML，不是用舊版 Word 製作
+  建議：v:textpath 的 string 含有括號時拒絕範本
+
+[既有問題｜只由讀程式推論] xlsx-latest.tgz 的內容會變動，日後 npm ci 可能因雜湊值不符而失敗
+  位置：package.json:25、package-lock.json:12497。main 原本就有，也是 CLAUDE.md 指定的網址
+  建議：改用同一官方 CDN 的固定版本網址，需由作者決定
+
+[次要 1｜已重現] 日期加「上午/下午」的格式被當成只有時間而擋下，規格要求只顯示日期
+  位置：app/utils/roster.ts:68。不會印錯，但要逐格填寫
+
+[次要 2｜已重現] 引號內的 aaa 被誤判成星期格式
+  位置：app/utils/roster.ts:76。格式 "aaa"0、值 12，Excel 顯示 aaa12，預檢卻說是星期格式。不會印錯
+
+[次要 3｜部分重現] 半個代理對字元會寫出無效的 UTF-8
+  位置：app/utils/roster.ts:31。已確認產生的 document.xml 以嚴格 UTF-8 解碼會失敗；Word 能否開啟尚未驗證。很少見
+
+[次要 4｜已重現] 預覽忽略換行與定位點，前後文字黏在一起
+  位置：app/utils/template.ts:131。「甲⏎乙{姓名}⇥丙」預覽顯示「甲乙王小明丙」。只影響預覽
+  同一處：變數跨兩個段落時，證書有正確填入，預覽卻顯示 {姓名 與 }
+
+[次要 5｜已確認] 部分互動元素沒有 data-testid，不符合 CLAUDE.md
+  位置：CheckStep.vue:81、100、103，RosterStep.vue:82，TemplateStep.vue:37，app.vue:32
+
+========================================
+檢查過但不成立
+========================================
+- 變數名稱含 &、<、彎引號、全形空格、組合字，或叫 constructor：都正確填入
+- 有框線但空白的儲存格超出 5000 列或 100 欄：不會被誤擋
+- 以 ISO 文字儲存的日期儲存格在美洲時區少一天：台北與紐約時區結果相同
+- 三筆相同、確認保留其中一筆後，其餘仍會擋下
+- 純年月格式（2026年12月）會補上日：規格明定不沿用 Excel 的日期格式，不算錯誤
+- 模擬寄送與讀檔途中離開的修正（f7d13dd）：追過狀態變化，沒有發現問題（只由讀程式推論）
+
+========================================
+重現的原始輸出
+========================================
+--- 數字格式：本工具讀到的內容（儲存格值 | 格式 => 結果）
+12 | [DBNum1][$-404]General => {"text":"$12"} $12
+12 | [$-404][DBNum1]General => {"text":"$12"} $12
+12 | [DBNum2][$-404]General => {"text":"$12"} $12
+12 | [$-404]General"小時" => {"text":"$12小時"} $12小時
+12 | [$-404]0 => {"text":"$12"} $12
+12 | [$-404]0"小時" => {"text":"$12小時"} $12小時
+12 | [$-404]#,##0 => {"text":"$12"} $12
+12 | [DBNum1]0"小時" => {"text":"12小時"} 12小時
+12 | [DBNum1][$-404]0"小時" => {"text":"$12小時"} $12小時
+12 | [DBNum1][$-404]General"小時" => {"text":"$12小時"} $12小時
+12 | [DBNum1][$-zh-TW]General"小時" => {"text":"$12小時"} $12小時
+1200 | [$NT$-404]#,##0 => {"text":"NT$1,200"} NT$1,200
+1200 | [$NT$]#,##0 => {"text":"NT$1,200"} NT$1,200
+46368 | [DBNum1][$-404]yyyy"年"m"月"d"日" => {"date":"2026-12-12T00:00:00.000Z"} 2026年12月12日
+0.5 | [DBNum1][$-404]h"時"mm"分" => {"text":"12時00分"} 12時00分
+0.5 | [DBNum1][$-404]上午/下午h"時"mm"分" => {"problem":"time-only"} 
+0.77 | [$-404]AM/PM h:mm => {"text":"PM 6:28"} PM 6:28
+0.77 | h:mm AM/PM => {"text":"6:28 PM"} 6:28 PM
+0.77 | [$-409]h:mm AM/PM;@ => {"text":"6:28 PM"} 6:28 PM
+123456789 | [<=9999999]###-####;(0#) ###-#### => {"text":"(12) 345-6789"} (12) 345-6789
+912345678 | 0###-###-### => {"text":"0912-345-678"} 0912-345-678
+
+--- 數字格式：Excel 16.0 實際顯示（值都是 12）
+[DBNum1][$-404]G/通用格式 | 一十二
+[DBNum1][$-404]G/通用格式"小時" | ########（欄寬不足，沒有取得內容）
+[$-404]0"小時" | 12小時
+[$-404]G/通用格式"小時" | 12小時
+[$-404]#,##0 | 12
+[DBNum1]0"小時" | 一二小時
+"aaa"0 | aaa12
+
+--- 範本與其他
+docProps title {姓名} => ["姓名","課程","日期"]
+docProps title ｛姓名｝ => THROW UserError 範本中有全形括號「｛」或「｝」，請改成半形，例如 {姓名}
+docProps title 獎狀｛ => THROW UserError 範本中有全形括號「｛」或「｝」，請改成半形，例如 {姓名}
+tag {R&amp;D} => {"vars":["R&D","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[R&amp;D]已完成「[課程]」課程，成績合格"}
+tag {Tom’s} => {"vars":["Tom’s","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[Tom’s]已完成「[課程]」課程，成績合格，特"}
+tag {“姓名”} => THROW UserError 範本中的 {“姓名”} 是不支援的寫法，請改成單純的變數，例如 {姓名}
+tag {A“B”} => {"vars":["A“B”","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[A“B”]已完成「[課程]」課程，成績合格，特頒"}
+tag {姓名　} => {"vars":["姓名","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[姓名]已完成「[課程]」課程，成績合格，特頒此證"}
+tag { 姓名 } => {"vars":["姓名","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[姓名]已完成「[課程]」課程，成績合格，特頒此證"}
+tag {姓​名} => {"vars":["姓​名","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[姓​名]已完成「[課程]」課程，成績合格，特頒此"}
+tag {A&lt;B} => {"vars":["A<B","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[A&lt;B]已完成「[課程]」課程，成績合格，"}
+tag {constructor} => {"vars":["constructor","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[constructor]已完成「[課程]」課程，"}
+tag {姓名 } => {"vars":["姓名","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[姓名]已完成「[課程]」課程，成績合格，特頒此證"}
+tag {姓名</w:t><w:tab/><w:t>} => {"vars":["姓名","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[姓名]已完成「[課程]」課程，成績合格，特頒此證"}
+tag {姓名</w:t></w:r></w:p><w:p><w:r><w:t>} => {"vars":["姓名","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[姓名]已完成「[課程]」課程，成績合格，特頒此證"}
+tag {1} => {"vars":["1","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[1]已完成「[課程]」課程，成績合格，特頒此證，"}
+tag {姓名 x} => {"vars":["姓名 x","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[姓名 x]已完成「[課程]」課程，成績合格，特頒"}
+tag {é} => {"vars":["é","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[é]已完成「[課程]」課程，成績合格，特頒此證"}
+tag {Tom's} => {"vars":["Tom's","課程","日期"],"out":"結 業 證 書CERTIFICATE OF COMPLETION茲證明[Tom&apos;s]已完成「[課程]」課程，成"}
+lone surrogate => THROW TypeError The encoded data was not valid for encoding utf-8
+bound field => THROW UserError 「{姓名}」放在 Word 的文件屬性欄位中，開啟證書時會被改掉。請刪除這個欄位，改成直接輸入文字
+bound nested => ["姓名","課程","日期"]
+textpath 姓名,課程,日期 <v:textpath string="{姓名}"/>
+date+ampm | yyyy/m/d 上午/下午 hh:mm => {"problem":"time-only"} 
+year month | yyyy"年"m"月" => {"date":"2026-12-12T00:00:00.000Z"} 2026年12月12日
+iso date cell => {"id":2,"rowNumber":2,"cells":[{"text":"王小明"},{"date":"2026-12-12T00:00:00.000Z"}],"confirmedDistinct":false}
+iso datetime cell => {"id":2,"rowNumber":2,"cells":[{"text":"王小明"},{"date":"2026-12-12T00:00:00.000Z"}],"confirmedDistinct":false}
+styled blank row 6000 => 2
+styled blank col => 2
+surrogate escape => {"id":2,"rowNumber":2,"cells":[{"text":"王小明"},{"text":"王\ud83d"}],"confirmedDistinct":false}
+[[2,{"cells":{},"duplicateOf":null}],[3,{"cells":{},"duplicateOf":null}],[4,{"cells":{},"duplicateOf":2}]]
+
+--- 瀏覽器（Playwright，3 項通過；課程是 Excel，日期欄是格式 [$-404]0"小時" 的 12）
+範例範本 預檢：可以產生 1 張證書
+範例範本 下載的證書：…茲證明王小明已完成「Excel」課程，成績合格，特頒此證，以資證明。頒發日期：$12小時…
+換行與定位點 預覽：甲乙王小明丙
+跨段落變數 預覽：{姓名 ⏎ }尾；下載的證書：茲證明王小明尾
+文件屬性全形括號：無法使用這個檔案：範本中有全形括號「｛」或「｝」，請改成半形，例如 {姓名}
+
+========================================
+補充（18:11，由 /security-review 追查時發現）
+========================================
+[次要 6｜已重現] 文字中有未跳脫的 > 時，全形括號、迴圈與不成對括號的檢查會漏掉那段文字
+  位置：app/utils/template.ts:93。詳見 20261216-1811-security-review.txt 的觀察 1

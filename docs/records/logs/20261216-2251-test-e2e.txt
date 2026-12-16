@@ -1,0 +1,51 @@
+指令：npm run test:e2e｜2026-12-16 22:51｜工具：Bash
+修正 SonarQube 指出的 4 處與另外發現的 4 處之後（尚未 commit，基準 529657f）
+
+
+> test:e2e
+> playwright test
+
+[WebServer] 
+[WebServer]  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  "file:///C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/nitro-server/dist/runtime/utils/cache-driver.mjs" is imported by "virtual:#nitro-internal-virtual/storage", but could not be resolved – treating it as an external dependency.
+[WebServer] 
+
+Running 21 tests using 5 workers
+
+  ok  1 [chromium] › tests\e2e\smoke.spec.ts:3:1 › 介紹頁有預先渲染的內容 (56ms)
+  ok  2 [chromium] › tests\e2e\smoke.spec.ts:8:1 › 工具頁只在瀏覽器渲染 (699ms)
+  ok  3 [chromium] › tests\e2e\mobile.spec.ts:6:1 › 手機寬度不用捲動表格，就看得到哪一列有問題 (1.4s)
+  ok  4 [chromium] › tests\e2e\security.spec.ts:20:1 › 完整流程沒有對外請求 (2.0s)
+  ok  7 [chromium] › tests\e2e\mobile.spec.ts:22:1 › 手機寬度可以走完流程，整頁不會左右捲動 (752ms)
+  ok  9 [chromium] › tests\e2e\mobile.spec.ts:50:1 › 手機寬度出現提示時，「下一步」不會被擠到下一行 (657ms)
+  ok  6 [chromium] › tests\e2e\workflow.spec.ts:6:1 › 正常流程：從介紹頁走到下載 ZIP 與模擬寄送 (2.5s)
+  ok  5 [chromium] › tests\e2e\leaving.spec.ts:5:1 › 產生途中可以取消，不會下載，之後可以重新開始 (3.2s)
+  ok  8 [chromium] › tests\e2e\security.spec.ts:35:1 › 名單不留在儲存空間 (1.7s)
+  ok 10 [chromium] › tests\e2e\workflow.spec.ts:75:1 › 異常流程：擋住有問題的名單，就地修正後繼續 (947ms)
+  ok 11 [chromium] › tests\e2e\leaving.spec.ts:28:1 › 離開前先確認，確認後清空資料 (917ms)
+  ok 12 [chromium] › tests\e2e\security.spec.ts:51:1 › 名單不會交給瀏覽器的拼字檢查與整頁翻譯 (590ms)
+  ok 13 [chromium] › tests\e2e\workflow.spec.ts:122:1 › 預覽保留範本中的換行與定位點，數字與 Excel 顯示相同 (608ms)
+  ok 15 [chromium] › tests\e2e\security.spec.ts:59:1 › 重新整理後沒有先前的資料 (614ms)
+  ok 16 [chromium] › tests\e2e\workflow.spec.ts:139:1 › 重複的資料可以確認保留 (660ms)
+  ok 18 [chromium] › tests\e2e\workflow.spec.ts:147:1 › 上傳失敗時顯示中文原因，並保留原本的檔案 (564ms)
+  ok 17 [chromium] › tests\e2e\security.spec.ts:67:1 › 名單中的 HTML 只顯示為文字，不會執行 (1.0s)
+  ok 19 [chromium] › tests\e2e\workflow.spec.ts:163:1 › 更換名單前先確認，取消時保留修改 (946ms)
+  ok 20 [chromium] › tests\e2e\workflow.spec.ts:182:1 › 沒有選擇 Email 欄時不顯示模擬寄送 (778ms)
+  ok 14 [chromium] › tests\e2e\leaving.spec.ts:61:1 › 讀取檔案期間鎖住步驟，離開後不會把名單寫回來 (3.1s)
+  ok 21 [chromium] › tests\e2e\leaving.spec.ts:88:1 › 沒有上傳名單時，離開不會提醒 (583ms)
+
+  21 passed (15.7s)
+
+exit code：0

@@ -1,0 +1,38 @@
+指令：npm run test -- --coverage｜2026-12-16 18:18｜工具：Bash
+修正 /code-review 與 /security-review 的發現後重跑（尚未 commit，基準 f7d13dd）
+
+
+> test
+> vitest run --coverage
+
+
+ RUN  v5.1.2 C:/Users/cba24/Desktop/面試/localcert
+      Coverage enabled with v8
+
+
+ Test Files  9 passed (9)
+      Tests  153 passed (153)
+   Start at  18:18:51
+   Duration  7.86s (tests 84%, import 12%, worker 2%, transform 1%)
+
+ % Coverage report from v8
+-----------------|---------|----------|---------|---------|---------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s   
+-----------------|---------|----------|---------|---------|---------------------
+All files        |   95.62 |    89.95 |   93.54 |    96.6 |                     
+ app/stores      |   98.44 |    89.09 |     100 |     100 |                     
+  certificate.ts |   98.44 |    89.09 |     100 |     100 | ...7,68,154,164-172 
+ app/utils       |   94.01 |    89.72 |   89.04 |   94.95 |                     
+  roster.ts      |   98.61 |    93.97 |     100 |     100 | 91-104              
+  template.ts    |   81.81 |    67.56 |   73.33 |   83.56 | 147-166             
+  uploadFile.ts  |     100 |     91.3 |     100 |     100 | 29-38               
+-----------------|---------|----------|---------|---------|---------------------
+
+=============================== Coverage summary ===============================
+Statements   : 95.62% ( 415/434 )
+Branches     : 89.95% ( 224/249 )
+Functions    : 93.54% ( 116/124 )
+Lines        : 96.6% ( 341/353 )
+================================================================================
+
+exit code：0

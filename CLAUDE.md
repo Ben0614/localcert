@@ -71,7 +71,7 @@ routeRules: {
 - **防 XSS**：Excel 內容一律用 `{{ }}` 文字插值顯示，**禁止使用 `v-html`**
 - **檔案檢查**：限制副檔名（.docx、.xlsx），並檢查檔頭是否為 zip 格式（`PK` 簽章）；部分電腦上瀏覽器回報的 MIME 類型可能是空的，不能只靠 MIME 判斷；限制檔案大小（例如 5 MB）；docx 本質上是 zip，要防過大或壓縮炸彈；解析失敗時顯示友善錯誤訊息，不顯示原始錯誤堆疊
 - **docxtemplater 只用預設的簡單變數替換**，不使用 angular-expressions 等可執行表達式的解析器
-- **SheetJS 不要用 npm 上的 `xlsx@0.18.5`**（有已知漏洞 CVE-2023-30533 等），請從官方 CDN 安裝修補後的版本：`npm i https://cdn.sheetjs.com/xlsx-latest/xlsx-latest.tgz`
+- **SheetJS 不要用 npm 上的 `xlsx@0.18.5`**（有已知漏洞 CVE-2023-30533 等），請從官方 CDN 安裝修補後的版本：`npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`
 - **不得把任何金鑰、密碼寫進程式碼**；本專案不應需要任何金鑰
 - 下載檔名要清理（移除 `/ \ : * ? " < > |` 等字元），避免路徑問題
 
@@ -83,13 +83,15 @@ routeRules: {
 ## 開發流程
 
 1. **需求規劃**：用 Superpowers 的 brainstorming 釐清需求，結果寫成 `docs/plan.md`
-2. **規格**：用 OpenSpec（`/opsx:propose`）依 `docs/plan.md` 寫規格與任務清單，確認後才實作
-3. **實作**：用 `/opsx:apply` 依 OpenSpec 的任務清單實作。不要另外再產生一份 Superpowers 實作計畫，任務清單只以 OpenSpec 為準
+2. **規格**：用 OpenSpec 的 `/openspec-propose` 依 `docs/plan.md` 寫規格與任務清單，確認後才實作
+3. **實作**：用 `/openspec-apply-change` 依 OpenSpec 的任務清單實作。不要另外再產生一份 Superpowers 實作計畫，任務清單只以 OpenSpec 為準
 4. **E2E 測試**：用 Playwright 為核心流程寫 E2E 測試，至少涵蓋一條正常流程和一條異常流程
 5. **審查**：`/code-review` 檢查正確性，`/security-review` 檢查資安
 6. **QA 錄影**：用 Playwright 開啟錄影，跑一次完整 QA，影片與測試計畫保留在 `docs/qa/`
 7. **程式碼品質**：我會自己用 SonarQube 掃描，再把要處理的問題交給你修正；修正前後的報告保留在 `docs/quality/`
 8. **README、合併、commit 與 push**
+
+OpenSpec 以 2.4.1 版為準，skills 安裝在使用者家目錄，不在專案內。換電腦時先執行 `openspec init --tools claude --scope global`。若版本不同、找不到上述名稱，請使用對應 propose、apply 的 skill 或指令。
 
 ## 工作方式
 
@@ -100,6 +102,24 @@ routeRules: {
 - 程式碼註解與 UI 文字用繁體中文
 - 每完成一個任務，執行 `npm run lint` 和 `npm run test`，全部通過才算完成
 - 互動元素加上穩定的 `data-testid`，方便 Playwright 測試
+
+## 紀錄規則（初試要繳交的證據）
+
+開發過程中請自動留下以下紀錄，全部放在 `docs/records/`，並跟著程式碼一起 commit：
+
+- **指令輸出**：執行 hook 測試、`lint`、`test`、`test:e2e`、`npm audit`、`/security-review` 等驗證時，把完整輸出存成 `docs/records/logs/<YYYYMMDD-HHmm>-<名稱>.txt`，第一行寫執行的指令、時間與使用的工具（Bash 或 PowerShell）
+- **AI 協作日誌** `docs/records/ai-log.md`：發生以下情況時新增一筆，欄位為日期、情境、我的要求、AI 原本的產出、問題或決定、最後怎麼處理、證據檔案
+  - 我否決或修改了你的提議
+  - 你的產出被發現有錯誤或不安全（不論是誰發現的）
+  - 被 ESLint、hook、`/code-review`、`/security-review` 或 SonarQube 擋下或指出問題
+  - 明顯節省大量時間的步驟
+- **資安紀錄** `docs/records/security.md`：維護風險對照表，欄位為風險、防護措施、驗證方式、實際結果、證據檔案
+- **資安驗證截圖**：用 Playwright 截取驗證畫面（例如錯誤標示、XSS 內容只顯示為純文字、模擬寄送標示），存到 `docs/records/screenshots/`，檔名描述畫面內容
+
+紀錄原則：
+- 照實記錄，不得美化，也不得省略你自己的錯誤
+- 「實際結果」只能填實際執行得到的結果，沒有執行過的寫「尚未驗證」
+- 紀錄中不得出現真實個資、token、密碼
 
 ## 強制規則（不得修改或繞過）
 

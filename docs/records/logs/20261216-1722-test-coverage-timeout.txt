@@ -1,0 +1,35 @@
+指令：npm run test -- --coverage｜2026-12-16 17:22｜工具：Bash
+
+> test
+> vitest run --coverage
+
+
+ RUN  v5.1.2 C:/Users/cba24/Desktop/面試/localcert
+      Coverage enabled with v8
+
+ ❯ tests/unit/uploadFile.test.ts (9 tests | 1 failed) 14854ms
+   ❯ 檔案檢查 (9)
+     × 解壓縮後超過 50 MB 14664ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/uploadFile.test.ts > 檔案檢查 > 解壓縮後超過 50 MB
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/uploadFile.test.ts:35:3
+     33|   })
+     34|
+     35|   it('解壓縮後超過 50 MB', async () => {
+       |   ^
+     36|     const zip = new PizZip(template)
+     37|     zip.file('word/media/big.xml', '0'.repeat(60_000_000))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 114 passed (115)
+   Start at  17:22:43
+   Duration  15.53s (tests 90%, import 8%, worker 1%, transform 1%)
+
+結束代碼：1

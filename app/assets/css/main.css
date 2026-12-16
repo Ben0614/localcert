@@ -1,0 +1,532 @@
+:root {
+  color-scheme: light;
+  --ink: #17302b;
+  --muted: #4d625d;
+  --line: #748a84;
+  --line-soft: #d3ddda;
+  --page: #eef3f1;
+  --surface: #fff;
+  --primary: #0d5c49;
+  --primary-dark: #083f32;
+  --filled: #ffe98a;
+  --error: #a3211b;
+  --error-soft: #fdeceb;
+  --warning: #7a4a00;
+  --warning-soft: #fff4d9;
+  --success-soft: #e0f3ea;
+  --radius: 6px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  /* 只用系統字型，不從外部載入 */
+  font-family: system-ui, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  line-height: 1.7;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.35;
+  margin-block: 0 0.5em;
+  text-wrap: balance;
+}
+
+h3, h4 {
+  font-size: 1.0625rem;
+}
+
+p {
+  margin-block: 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--primary);
+}
+
+code {
+  font: inherit;
+  font-weight: 700;
+}
+
+input, select, button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+mark {
+  padding-inline: 0.2em;
+  background: var(--filled);
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 按鈕 */
+.button {
+  display: inline-block;
+  min-block-size: 44px;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--primary-dark);
+}
+
+.button.is-quiet {
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.button.is-quiet:hover {
+  background: var(--page);
+}
+
+.button.is-small {
+  min-block-size: 36px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.button:disabled, .button.is-disabled {
+  border-color: var(--line-soft);
+  background: var(--line-soft);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* 選檔的 input 看不到，焦點框改畫在外層按鈕 */
+.button:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* 訊息 */
+.message {
+  padding: 0.625rem 0.875rem;
+  border-inline-start: 4px solid currentcolor;
+  border-radius: var(--radius);
+}
+
+.is-error {
+  --tone: var(--error);
+}
+
+.is-warning {
+  --tone: var(--warning);
+}
+
+.message.is-error {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.message.is-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.message.is-success {
+  background: var(--success-soft);
+  color: var(--primary-dark);
+}
+
+/* 保留範本中的換行 */
+.certificate p {
+  white-space: pre-line;
+}
+
+.hint, .file-name {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.file-name {
+  margin-inline-start: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* 工具頁 */
+.tool {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.tool-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.25rem;
+  margin-block-end: 1rem;
+}
+
+.tool-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.tool-header p {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 44px;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-block-end: 4px solid var(--line);
+  background: none;
+  cursor: pointer;
+}
+
+.step:disabled {
+  border-color: var(--line-soft);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.step[aria-current] {
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.step-title {
+  display: block;
+  text-wrap: balance;
+  font-size: 0.8125rem;
+}
+
+.step-content {
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.step-content h2 {
+  font-size: 1.375rem;
+}
+
+/* 由程式移動的焦點，不是可以操作的元件 */
+.step-content [tabindex="-1"]:focus {
+  outline: none;
+}
+
+.panel {
+  min-inline-size: 0;
+  margin: 1.5rem 0 0;
+  padding: 1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+
+.panel legend {
+  padding-inline: 0.375rem;
+  font-weight: 700;
+}
+
+.upload-status {
+  min-block-size: 1.7em;
+  margin-block: 0.75rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 0.125rem 0.625rem;
+  background: var(--filled);
+  overflow-wrap: anywhere;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-block-end: 0.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.field label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+select, input[type="text"] {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+}
+
+.choices input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--primary);
+}
+
+/* 表格只在自己的區塊內捲動 */
+.table-wrapper {
+  max-block-size: min(36rem, 75vh);
+  margin-block: 1rem;
+  overflow: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+caption {
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+th, td {
+  padding: 0.5rem;
+  border-block-end: 1px solid var(--line-soft);
+  text-align: start;
+  vertical-align: top;
+}
+
+thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+thead th {
+  background: var(--page);
+  white-space: nowrap;
+}
+
+tbody :is(th, td) {
+  white-space: nowrap;
+}
+
+/* 左右捲動時仍看得到列號與是否有問題 */
+tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface);
+}
+
+tbody th .issue {
+  display: block;
+  white-space: nowrap;
+}
+
+td input[type="text"] {
+  min-inline-size: 11rem;
+}
+
+input.is-error, input.is-warning {
+  border: 2px solid var(--tone);
+}
+
+.issue {
+  max-inline-size: 18rem;
+  margin: 0.25rem 0;
+  white-space: normal;
+  color: var(--tone);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.row-actions, .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar {
+  margin-block-end: 1rem;
+}
+
+.toolbar p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* 證書 */
+.certificate {
+  margin: 0 0 1rem;
+  padding: 2rem 1.25rem;
+  border: 1px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: -8px;
+  background: var(--surface);
+  font-family: "DFKai-SB", BiauKai, "Kaiti TC", serif;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block-end: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+progress {
+  flex: 1 1 10rem;
+  accent-color: var(--primary);
+}
+
+.tool-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.blocker {
+  flex: 1; /* 不設基準寬度，手機上三個項目才排得進同一行 */
+  margin: 0;
+  text-align: end;
+  text-wrap: balance; /* 折行時避免單獨剩一個字 */
+}
+
+/* 介紹頁 */
+.landing {
+  display: grid;
+  gap: 4rem;
+  max-inline-size: 68rem;
+  margin-inline: auto;
+  padding: 3rem 1.25rem 4rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem);
+}
+
+.brand {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.lead {
+  font-size: 1.125rem;
+}
+
+.hero .certificate {
+  margin: 0;
+  padding-block: 2.5rem 1.75rem;
+}
+
+.hero .certificate p:first-child {
+  font-size: 2rem;
+}
+
+figcaption {
+  margin-block-start: 1.5rem;
+  color: var(--muted);
+  font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 0.875rem;
+}
+
+.promise {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--primary-dark);
+  color: #fff;
+}
+
+.promise p {
+  max-inline-size: 44rem;
+  margin: 0;
+}
+
+.how {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.how ::marker {
+  color: var(--primary);
+  font-weight: 700;
+}

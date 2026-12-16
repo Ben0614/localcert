@@ -1,0 +1,66 @@
+指令：npx vitest run tests/unit/template.test.ts --reporter=verbose｜2026-12-16 22:48｜工具：Bash
+使用修正前的 template.ts，新測試應失敗
+
+
+ RUN  v5.1.2 C:/Users/cba24/Desktop/面試/localcert
+
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > 範例範本有三個變數 32ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > 自訂變數與重複的變數 10ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > 包含頁首的變數 38ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > Word 把變數拆成多段 16ms
+ ✓ tests/unit/template.test.ts > 偵測範本變數 > 變數名稱中間可以有符號 18ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 沒有變數 5ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 全形括號 5ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 混用括號 6ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 原始 XML 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 迴圈 3ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 空白後的特殊標記 7ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 點 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 變更分隔符號 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 空的括號 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 沒有關閉 5ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 雙層括號 4ms
+ ✓ tests/unit/template.test.ts > 拒絕不能使用的範本 > 章節附註中的變數 5ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 全形括號 6ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 原始 XML 5ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 迴圈 5ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 沒有關閉 5ms
+ ✓ tests/unit/template.test.ts > 文字中有未跳脫的 > 時，仍會檢查標記 > 一般變數可以使用 12ms
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 變數放在文件屬性欄位 13ms
+ × tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 有大量沒有結尾的屬性欄位標記時不會卡住 24754ms
+   → expected 24664.5887 to be less than 2000
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 舊版文字藝術師中的變數（半形） 20ms
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 舊版文字藝術師中的變數（全形） 13ms
+ ✓ tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 內文不完整 2ms
+ ✓ tests/unit/template.test.ts > 忽略文件屬性的括號 > 內文改名後不要求屬性中的舊變數 5ms
+ ✓ tests/unit/template.test.ts > 忽略文件屬性的括號 > 屬性是「茲證明{姓名」也能產生 19ms
+ ✓ tests/unit/template.test.ts > 忽略文件屬性的括號 > 屬性是「｛姓名｝ 結業證書」也能產生 15ms
+ ✓ tests/unit/template.test.ts > 忽略文件屬性的括號 > 屬性有大量特殊字元時不會卡住 10ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 填入所有變數，檔案有壓縮 21ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 大括號內有前後空白 13ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 大括號內有不斷行空格 15ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 特殊字元以純文字保存 13ms
+ ✓ tests/unit/template.test.ts > 產生一份證書 > 缺少內容時失敗，錯誤堆疊不會印到 console 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/template.test.ts > 拒絕會產生錯誤證書的檔案 > 有大量沒有結尾的屬性欄位標記時不會卡住
+AssertionError: expected 24664.5887 to be less than 2000
+ ❯ tests/unit/template.test.ts:106:39
+    104|     const start = performance.now()
+    105|     parse(bytes)
+    106|     expect(performance.now() - start).toBeLessThan(2000)
+       |                                       ^
+    107|   })
+    108|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  22:48:44
+   Duration  25.68s (tests 99%, import 1%)
+
+
+exit code：1

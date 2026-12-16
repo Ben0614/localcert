@@ -16,6 +16,13 @@ describe('範例名單', () => {
     expect(sameName[0]!.Email).not.toBe(sameName[1]!.Email)
   })
 
+  it('正常名單使用 Excel 日期，錯誤名單使用文字日期', () => {
+    const readDateCell = (filename: string) => XLSX.read(readFileSync(`public/samples/${filename}`), { cellDates: true }).Sheets['名單']!.C2
+    expect(readDateCell('students-ok.xlsx').t).toBe('d')
+    expect(readDateCell('students-ok.xlsx').v).toEqual(new Date(Date.UTC(2026, 11, 12)))
+    expect(readDateCell('students-error.xlsx').t).toBe('s')
+  })
+
   it('錯誤名單包含每一種要檢查的錯誤', () => {
     const rows = readSample('students-error.xlsx')
     const uniqueRows = new Set(rows.map(row => JSON.stringify(row)))

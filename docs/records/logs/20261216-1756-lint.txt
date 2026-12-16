@@ -1,0 +1,7 @@
+指令：npm run lint（獨立審查修正後）｜2026-12-16 17:56｜工具：Bash
+
+
+> lint
+> eslint .
+
+exit code: 0
