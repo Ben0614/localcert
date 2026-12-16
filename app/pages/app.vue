@@ -25,11 +25,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="tool" data-testid="app-page">
+  <main class="tool" translate="no" data-testid="app-page">
+    <!-- translate="no"：不讓瀏覽器的整頁翻譯把名單送出去 -->
     <header class="tool-header">
       <h1>證書批次產生器</h1>
       <p>名單只留在這個瀏覽器，不會上傳。</p>
-      <NuxtLink to="/">回介紹頁</NuxtLink>
+      <NuxtLink to="/" data-testid="back-home">回介紹頁</NuxtLink>
     </header>
 
     <StepIndicator />

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
+import { editZip, DOCUMENT, makeRoster, readSample } from '../unit/helpers'
 import { next, readCertificates, readDocument, sample, uploadBoth, uploadTemplate } from './helpers'
 
 test('正常流程：從介紹頁走到下載 ZIP 與模擬寄送', async ({ page }) => {
@@ -118,10 +119,27 @@ test('異常流程：擋住有問題的名單，就地修正後繼續', async ({
   await expect(page.getByTestId('download-again')).toHaveCount(0)
 })
 
+test('預覽保留範本中的換行與定位點，數字與 Excel 顯示相同', async ({ page }) => {
+  const template = editZip(readSample('certificate-template.docx'), {
+    [DOCUMENT]: xml => xml.replace('{姓名}', '學員</w:t><w:br/><w:t>{姓</w:t><w:br/><w:t>名}</w:t><w:tab/><w:t>同學'),
+  })
+  const roster = makeRoster([['姓名', '課程', '日期'], ['王小明', 'Excel', { value: 12, format: '[$-404]0"小時"' }]])
+  await page.goto('/app')
+  await page.getByTestId('upload-docx').setInputFiles({ name: '換行.docx', mimeType: '', buffer: Buffer.from(template) })
+  await next(page, '名單與對應')
+  await page.getByTestId('upload-xlsx').setInputFiles({ name: '時數.xlsx', mimeType: '', buffer: Buffer.from(roster) })
+  await next(page, '資料預檢')
+  await expect(page.getByTestId('cell-2-2')).toHaveValue('12小時')
+  await next(page, '預覽')
+  const preview = page.getByTestId('preview')
+  await expect(preview.locator('mark')).toHaveText(['王小明', 'Excel', '12小時'])
+  expect(await preview.innerText()).toMatch(/學員\n王小明\s同學/)
+})
+
 test('重複的資料可以確認保留', async ({ page }) => {
   await uploadBoth(page, sample('students-error.xlsx'))
   await next(page, '資料預檢')
-  await page.getByRole('button', { name: '是不同人，保留' }).click()
+  await page.getByTestId('confirm-5').click()
   await expect(page.getByTestId('row-5')).not.toContainText('相同')
   await expect(page.getByTestId('check-summary')).toContainText('必須處理：1 個')
 })

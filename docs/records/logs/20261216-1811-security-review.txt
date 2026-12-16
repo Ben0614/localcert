@@ -1,0 +1,113 @@
+指令：/security-review｜2026-12-16 18:08～18:11｜工具：Skill（security-review）、子代理（唯讀）、Bash
+審查對象：main（da7be10）...feat/mvp（f7d13dd）。只審查，沒有修改任何程式
+
+========================================
+結論
+========================================
+沒有發現高或中風險的漏洞。程式碼、git 歷史與靜態輸出中沒有找到金鑰、密碼或 token。
+
+分工：子代理讀程式追蹤每條資料流（只由讀程式推論），主 session 負責金鑰掃描與重現。
+
+========================================
+檢查過的資料流
+========================================
+由讀程式確認：
+- 畫面文字與屬性：一律用 {{ }} 或一般屬性綁定，app/ 沒有 v-html、innerHTML、eval、new Function
+- 連結與標題：唯一的動態 href 來自寫死的範例檔名（TemplateStep.vue:37）
+- 物件鍵值：變數第一個字必須是文字或數字，__proto__ 會被拒絕；對應表都是物件自己的屬性
+- 產生的 Word：一般變數由 docxtemplater 跳脫 & < > 與引號，不使用運算式解析器
+- ZIP 檔名：移除路徑字元，一律加上 .docx，沒有 zip slip
+- 預覽用的 DOMParser：以 application/xml 解析，只讀文字，節點不會放進頁面
+- 錯誤訊息：只顯示 UserError 的中文說明，docxtemplater 的 errorLogging 已關閉
+- 網路：app/ 沒有任何連線程式。儲存空間：沒有使用 localStorage、IndexedDB、cookie
+- 離開頁面：清空 store、丟棄晚到的讀檔結果、中止產生
+- 套件來源：非 npm 的來源只有 SheetJS 官方 CDN，有 sha512 雜湊
+
+由實際執行確認：
+- XSS（Playwright，f7d13dd 的靜態輸出）：變數名稱、欄名、姓名、Email、檔名與重複欄名的錯誤訊息都放入 HTML，
+  走完上傳到模擬寄送。結果：彈出對話框 0 次、img 元素 0 個、對外或圖片請求 0 個
+  （f7d13dd 既有的 E2E 只測「課程」欄，這次補測其他位置）
+- npm audit：found 0 vulnerabilities
+
+========================================
+低於漏洞門檻的觀察（不是漏洞）
+========================================
+
+[1｜已重現] 文字中有未跳脫的 > 時，範本的標記檢查會漏掉那段文字
+  位置：app/utils/template.ts:93。docxtemplater 的 getFullText 會略過含有未跳脫 > 的文字節點，產生證書時卻會處理
+  子代理原本推論：{@姓名} 可能繞過檢查，把名單內容當成原始 XML 插入
+  實測：檢查確實被繞過，上傳顯示接受，但插入沒有成功。docxtemplater 要求 {@} 必須是段落中唯一的文字，
+        而繞過檢查需要同一段有 >，兩個條件互相衝突，產生時一律失敗
+  實際影響是正確性：全形括號 ｛姓名｝ 會原樣印出、{#} 迴圈會被接受，沒有成對的括號到產生時才失敗
+  限制：測試檔是手動修改 XML。> 寫成 &gt; 的檔案沒有這個問題，沒有確認哪些軟體會寫出未跳脫的 >
+  建議：不依賴 getFullText，自行讀出所有文字節點檢查
+
+[2｜尚未驗證] 預檢的輸入框沒有 spellcheck="false"，頁面也沒有 translate="no"
+  位置：app/components/CheckStep.vue:81
+  使用者若自行開啟瀏覽器的雲端拼字檢查，或翻譯整頁，瀏覽器可能把文字送給瀏覽器廠商。這屬於使用者的瀏覽器設定
+  建議：加上這兩個屬性，成本很低，也符合「名單不離開瀏覽器」的承諾
+
+[3｜讀程式確認] 沒有設定 Content-Security-Policy
+  加上 connect-src 'self' 可由瀏覽器強制禁止外傳。Nuxt 的行內腳本需要另外處理，也取決於部署環境，建議列為後續項目
+
+[4｜讀程式確認] 範本中的外部圖片或連結會保留在每份證書中，收件人用 Word 開啟時可能連線。前提是使用者採用了來路不明的範本，本工具不會載入
+
+沒有檢查：部署主機的標頭設定
+
+========================================
+金鑰掃描的原始輸出
+========================================
+## 掃描範圍
+commit 數（所有參照，含遠端）：10
+refs/heads/feat/mvp f7d13dd
+refs/heads/main da7be10
+refs/remotes/origin/HEAD da7be10
+refs/remotes/origin/feat/mvp 471156d
+refs/remotes/origin/main da7be10
+stash：0 筆
+不可到達的 commit：1
+## 1. 已知金鑰格式，目前追蹤的檔案
+符合數：0
+## 2. 已知金鑰格式，完整歷史（每個 commit 的新增與刪除）
+符合數：0
+## 3. 關鍵字加上值，完整歷史（排除 package-lock.json）
+## 4. 歷史中出現過的敏感檔名
+無
+## 5. Email（完整歷史的內容，排除 package-lock.json）
+      1 a@example..com
+     11 a@example.com
+      3 b@example.com
+      7 student01@example.com
+      4 student02@example.com
+      7 student03@example.com
+      4 student04@example.com
+      3 student05@example.com
+      1 student06@example.com
+      1 student1@example.com
+      1 student2@example.com
+## 6. 靜態輸出 .output/public 的已知金鑰格式
+符合數：0
+## 7. 另外檢查
+不可到達的 commit 83feade（修改前的舊 commit，只在本機）：符合數 0
+三個範例檔解壓縮後，含歷史版本：符合數 0
+截圖：看過 docs/records/chat 的兩張，沒有金鑰或個資。screenshots/ 的五張由 E2E 以虛構名單產生，沒有逐張檢查
+commit 作者信箱：全部是 GitHub 的 noreply 地址
+偵測規則自我測試：以假的 SonarQube token、AWS 金鑰、password 字串各測一次，都能偵測到
+備註：掃描依靠已知格式與關鍵字，無法保證找到自訂格式的金鑰。部分既有 log 含有本機路徑與 Windows 使用者名稱，不是金鑰
+
+========================================
+標記檢查的重現輸出（{姓名} 的值是一段 XML）
+========================================
+{@姓名} | 拒絕或失敗： 範本中的 {@姓名} 是不支援的寫法，請改成單純的變數，例如 {姓名}
+{@姓名} > | 上傳：接受 姓名、課程、日期
+{@姓名} > | 拒絕或失敗： Multi error
+{@姓名} &gt; | 拒絕或失敗： 範本中的 {@姓名} 是不支援的寫法，請改成單純的變數，例如 {姓名}
+{#姓名}x{/姓名} > | 上傳：接受 姓名、課程、日期
+   產生：成功，未跳脫的 XML = false | 開頭文字 = x &gt;x &gt;結 業 證 書CERTI
+{學號} > | 上傳：接受 姓名、課程、日期
+{學號} > | 拒絕或失敗： 範本的變數沒有對應的內容
+｛姓名｝ > | 上傳：接受 姓名、課程、日期
+   產生：成功，未跳脫的 XML = false | 開頭文字 = ｛姓名｝ &gt;｛姓名｝ &gt;結 業 證 
+{姓名 > | 上傳：接受 姓名、課程、日期
+{姓名 > | 拒絕或失敗： Multi error
+[["raw_xml_tag_should_be_only_text_in_paragraph","The raw tag \"姓名\" should be the only text in this paragraph. This means that this tag should not be surrounded by any text or spaces."]]

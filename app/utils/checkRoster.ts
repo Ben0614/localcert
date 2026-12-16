@@ -32,6 +32,7 @@ const PROBLEM_MESSAGES: Record<CellProblem, string> = {
   'formula-error': 'Excel 公式錯誤，請直接填寫正確內容',
   'weekday-only': '無法讀取這個星期格式，請直接填寫',
   'time-only': '無法讀取這個時間格式，請直接填寫',
+  'chinese-number': '無法讀取這個中文數字格式，請直接填寫',
 }
 
 export function getEmailProblem(email: string): string | null {

@@ -84,6 +84,7 @@ const isUnmapped = computed(() => Object.values(store.mapping).includes(null))
             name="date-style"
             :value="style.value"
             :checked="store.dateStyle === style.value"
+            :data-testid="`date-style-${style.value}`"
             @change="store.setDateStyle(style.value)"
           >
           {{ style.label }}

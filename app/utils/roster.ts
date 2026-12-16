@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx'
 import { formatDate, type DateStyle } from './formatDate'
 import { UserError } from './uploadFile'
 
-export type CellProblem = 'formula-error' | 'weekday-only' | 'time-only'
+export type CellProblem = 'formula-error' | 'weekday-only' | 'time-only' | 'chinese-number'
 export type Cell = { text: string } | { date: Date } | { problem: CellProblem }
 
 export interface RosterRow {
@@ -26,9 +26,9 @@ const MAX_PEOPLE = 500
 const MAX_ROWS = 5000
 const MAX_COLUMNS = 100
 
-/** 清理儲存格文字：換行改成空格、移除控制字元與前後空白 */
+/** 清理儲存格文字：換行改成空格、移除控制字元、不完整的 Unicode 字元與前後空白 */
 export function cleanText(text: string): string {
-  const cleaned = text.replace(/[\r\n\t]+/g, ' ').replace(/[\p{Cc}\uFFFE\uFFFF]/gu, '').trim()
+  const cleaned = text.replace(/[\r\n\t]+/g, ' ').replace(/[\p{Cc}\p{Cs}\uFFFE\uFFFF]/gu, '').trim()
   // 只有零寬字元等看不見的內容，視為空白
   return cleaned.replace(/\p{Cf}/gu, '').trim() ? cleaned : ''
 }
@@ -50,11 +50,18 @@ function classifyFormat(format: string): 'date' | 'weekday' | 'other' {
   return /d{3}|a{3}/.test(code) ? 'weekday' : 'other'
 }
 
-/** SheetJS 會丟掉「General」後面的文字，例如把 3小時 讀成 3，所以先把 General 換成數字本身 */
-function formatGeneral(value: number, format: string): string {
+/**
+ * 修正 SheetJS 與 Excel 顯示不同的格式：
+ * - 「General」後面的文字會被丟掉，例如把 3小時 讀成 3，所以先把 General 換成數字本身
+ * - [$-404] 這類地區代碼會被當成貨幣符號，數字會多印一個 $，文字會變成 #NUM!，所以先移除
+ */
+function formatValue(value: number | string, format: string): string {
   // 有專門給負數的段落時，Excel 不會自動加負號
-  const number = XLSX.SSF.format('General', format.includes(';') ? Math.abs(value) : value)
-  const literal = format.replace(/"[^"]*"|\\.|General/gi, match => /^general$/i.test(match) ? `"${number}"` : match)
+  const general = XLSX.SSF.format('General', typeof value === 'number' && format.includes(';') ? Math.abs(value) : value)
+  const literal = format.replace(/"[^"]*"|\\.|\[\$-[^\]]*\]|General/gi, (match) => {
+    if (match.startsWith('[')) return ''
+    return typeof value === 'number' && /^general$/i.test(match) ? `"${general}"` : match
+  })
   return XLSX.SSF.format(literal, value)
 }
 
@@ -64,18 +71,22 @@ function readCell(cell: XLSX.CellObject | undefined): Cell {
 
   const format = typeof cell.z === 'string' ? cell.z : undefined
   if (cell.t === 'd' && cell.v instanceof Date) {
-    // SheetJS 不會判斷上下午，會直接顯示「上午/下午」
-    if (format?.includes('上午/下午')) return { problem: 'time-only' }
     // 東亞語系的內建格式讀不到代碼，日期與時間（如 18時30分）都會回報為日期
     const kind = format ? classifyFormat(format) : 'date'
     // 純時間的日期部分是 Excel 的起始日（1899 或 1904 年），用來分辨兩者
     if (kind === 'date') return cell.v.getTime() < Date.UTC(1904, 0, 2) ? { problem: 'time-only' } : { date: cell.v }
     if (kind === 'weekday') return { problem: 'weekday-only' }
+    // SheetJS 不會判斷上下午，會直接顯示「上午/下午」
+    if (format?.includes('上午/下午')) return { problem: 'time-only' }
   }
   // 中文的星期格式（aaaa）會被 SheetJS 當成數字，顯示文字是 $aaaa
-  if (cell.t === 'n' && format && /a{3}/i.test(format)) return { problem: 'weekday-only' }
+  if (cell.t === 'n' && format && classifyFormat(format) === 'weekday') return { problem: 'weekday-only' }
+  // SheetJS 不會轉成中文數字，Excel 顯示「一十二」時只會讀到 12
+  if ((cell.t === 'n' || cell.t === 'd') && format && /\[DBNum/i.test(format)) return { problem: 'chinese-number' }
 
-  if (typeof cell.v === 'number' && format && /General./i.test(format)) return { text: cleanText(formatGeneral(cell.v, format)) }
+  if (format && (typeof cell.v === 'number' || typeof cell.v === 'string') && /General.|\[\$-/i.test(format)) {
+    return { text: cleanText(formatValue(cell.v, format)) }
+  }
 
   return { text: cleanText(cell.w ?? String(cell.v ?? '')) }
 }

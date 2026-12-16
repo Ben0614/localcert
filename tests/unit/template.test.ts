@@ -70,6 +70,23 @@ describe('拒絕不能使用的範本', () => {
   })
 })
 
+describe('文字中有未跳脫的 > 時，仍會檢查標記', () => {
+  it.each([
+    ['全形括號', '｛姓名｝ >', '全形括號'],
+    ['原始 XML', '{@姓名} >', '{@姓名}'],
+    ['迴圈', '{#姓名}x{/姓名} >', '{#姓名}'],
+    ['沒有關閉', '{姓名 >', '沒有成對'],
+  ])('%s', (_, text, message) => {
+    expect(() => parse(templateWith(text))).toThrow(message)
+  })
+
+  it('一般變數可以使用', () => {
+    const template = parse(templateWith('{學號} > {姓名}'))
+    expect(template.variables).toEqual(['學號', '姓名', '課程', '日期'])
+    expect(readText(renderCertificate(template, { ...values, 學號: 'A01' }))).toContain('A01 > 王小明')
+  })
+})
+
 describe('拒絕會產生錯誤證書的檔案', () => {
   it('變數放在文件屬性欄位', () => {
     const field = '<w:sdt><w:sdtPr><w:dataBinding w:xpath="/ns1:coreProperties[1]/ns0:title[1]" w:storeItemID="{6C3C8BC8-F283-45AE-878A-BAB7291924A1}"/><w:text/></w:sdtPr><w:sdtContent><w:r><w:t>$1</w:t></w:r></w:sdtContent></w:sdt>'
@@ -78,6 +95,17 @@ describe('拒絕會產生錯誤證書的檔案', () => {
     })
     expect(() => parse(withField('{課程}'))).toThrow('「{課程}」放在 Word 的文件屬性欄位')
     expect(parse(withField('一般文字')).variables).toEqual(['姓名', '課程', '日期'])
+  })
+
+  it.each([
+    ['半形', '{姓名}'],
+    ['全形', '｛姓名｝'],
+  ])('舊版文字藝術師中的變數（%s）', (_, text) => {
+    const withWordArt = (content: string) => editZip(sample, {
+      [DOCUMENT]: xml => xml.replace('<w:body>', `<w:body><w:p><w:r><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml"><v:textpath style="font-size:1pt" string="${content}"/></v:shape></w:pict></w:r></w:p>`),
+    })
+    expect(() => parse(withWordArt(text))).toThrow('文字藝術師')
+    expect(parse(withWordArt('結業證書')).variables).toEqual(['姓名', '課程', '日期'])
   })
 
   it('內文不完整', () => {
@@ -91,9 +119,9 @@ describe('忽略文件屬性的括號', () => {
     expect(parse(templateWith('{學員}')).variables).toEqual(['學員', '課程', '日期'])
   })
 
-  it('屬性的括號不完整也能產生', () => {
+  it.each(['茲證明{姓名', '｛姓名｝ 結業證書'])('屬性是「%s」也能產生', (title) => {
     const template = parse(editZip(sample, {
-      'docProps/core.xml': xml => xml.replace('結業證書範本', '茲證明{姓名'),
+      'docProps/core.xml': xml => xml.replace('結業證書範本', title),
     }))
     expect(readText(renderCertificate(template, values))).toContain('王小明')
   })

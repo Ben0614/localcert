@@ -156,6 +156,11 @@ mark {
   color: var(--primary-dark);
 }
 
+/* 保留範本中的換行 */
+.certificate p {
+  white-space: pre-line;
+}
+
 .hint, .file-name {
   color: var(--muted);
   font-size: 0.9375rem;

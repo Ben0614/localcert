@@ -25,7 +25,7 @@ function openTemplate(bytes: Uint8Array): PizZip {
   const zip = new PizZip(bytes)
   for (const path of Object.keys(zip.files).filter(name => /^docProps\/.*\.xml$/.test(name))) {
     const xml = zip.file(path)!.asText()
-    zip.file(path, xml.replace(/>[^<]+</g, text => text.replace(/[{}]/g, '')))
+    zip.file(path, xml.replace(/>[^<]+</g, text => text.replace(/[{}｛｝]/g, '')))
   }
   return zip
 }
@@ -60,12 +60,29 @@ function readTags(text: string): string[] {
   return tags
 }
 
+/** docxtemplater 讀取全文時，會略過含有未跳脫「>」的文字，產生時卻會處理，所以先跳脫再檢查 */
+function escapeTexts(zip: PizZip) {
+  for (const path of Object.keys(zip.files).filter(name => name.endsWith('.xml'))) {
+    const xml = zip.file(path)!.asText()
+    zip.file(path, xml.replace(/(<[wam]:t(?:\s[^>]*)?>)([^<]*)/g, (_, tag: string, text: string) => tag + text.replace(/>/g, '&gt;')))
+  }
+}
+
 /** 綁定文件屬性的欄位，Word 開啟時會用屬性的內容蓋掉填好的文字 */
 function rejectBoundFields(xml: string) {
   for (const [field] of xml.matchAll(/<w(?:15)?:dataBinding\b[\s\S]*?<\/w:sdt>/g)) {
     const text = field.replace(/<[^>]*>/g, '')
     if (/[{}]/.test(text)) {
       throw new UserError(`「${text.trim()}」放在 Word 的文件屬性欄位中，開啟證書時會被改掉。請刪除這個欄位，改成直接輸入文字`)
+    }
+  }
+}
+
+/** 舊版文字藝術師的文字放在屬性中，docxtemplater 不會替換，變數會原樣印在證書上 */
+function rejectWordArt(xml: string) {
+  for (const [, text] of xml.matchAll(/<v:textpath\b[^<]*?\sstring=("[^"]*"|'[^']*')/g)) {
+    if (/[{}｛｝]/.test(text!)) {
+      throw new UserError('範本的文字藝術師中有大括號，這裡無法填入資料。請刪除文字藝術師，改用一般文字')
     }
   }
 }
@@ -87,12 +104,16 @@ export function parseTemplate(fileName: string, bytes: Uint8Array): Template {
   if (!/<\/(?:\w+:)?document>\s*$/.test(zip.file(findMainPart(zip, 'docx')!)!.asText())) {
     throw new UserError('檔案無法讀取，可能已經損壞，請重新存檔後再試一次')
   }
+  escapeTexts(zip)
   const doc = new Docxtemplater(zip, { delimiters: UNUSED_DELIMITERS, errorLogging: false })
   // 套件有這個方法，但型別沒有宣告
   const parts = (doc as unknown as { getTemplatedFiles(): string[] }).getTemplatedFiles()
   const tags = [...new Set(parts.flatMap(path => readTags(doc.getFullText(path))))]
   rejectUnsupportedParts(zip, parts)
-  parts.forEach(path => rejectBoundFields(zip.file(path)!.asText()))
+  for (const xml of parts.map(path => zip.file(path)!.asText())) {
+    rejectBoundFields(xml)
+    rejectWordArt(xml)
+  }
   if (tags.length === 0) {
     throw new UserError('範本中找不到變數，請在 Word 要填入資料的位置輸入大括號，例如 {姓名}')
   }
@@ -121,6 +142,13 @@ export function renderCertificate(template: Template, values: Record<string, str
   return doc.getZip().generate({ type: 'uint8array', compression: 'DEFLATE' })
 }
 
+/** 讀出文字、換行與定位點。段落設定中也有 w:tab，但不在 w:r 裡，不算內容 */
+function readPreviewNode(node: Element): string {
+  if (node.localName === 't') return node.textContent
+  if (node.parentElement?.localName !== 'r') return ''
+  return { br: '\n', cr: '\n', tab: '\t' }[node.localName] ?? ''
+}
+
 /** 取得內文各段落的文字，並標出填入的值。需要瀏覽器的 DOMParser，由 E2E 測試驗證 */
 export function getPreview(template: Template, values: Record<string, string>): PreviewSegment[][] {
   const zip = new PizZip(template.bytes)
@@ -130,12 +158,12 @@ export function getPreview(template: Template, values: Record<string, string>): 
   return [...paragraphs]
     // 文字方塊會另存一份給舊版 Word 的內容，略過才不會重複
     .filter(paragraph => !paragraph.closest('Fallback'))
-    .map(paragraph => [...paragraph.getElementsByTagNameNS(WORD_NAMESPACE, 't')]
+    .map(paragraph => [...paragraph.getElementsByTagNameNS(WORD_NAMESPACE, '*')]
       .filter(node => node.closest('p') === paragraph)
-      .map(node => node.textContent)
+      .map(readPreviewNode)
       .join(''))
     .filter(text => text.trim())
     .map(text => text.split(/(\{[^{}]+\})/).filter(Boolean).map(part => part.startsWith('{')
-      ? { text: values[normalizeTag(part.slice(1, -1)).trim()] ?? part, filled: true }
+      ? { text: values[normalizeTag(part.slice(1, -1)).replace(/[\n\t]/g, '').trim()] ?? part, filled: true }
       : { text: part, filled: false }))
 }

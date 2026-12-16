@@ -13,6 +13,10 @@
 - **WHEN** 使用者從上傳範本一路完成到模擬寄送
 - **THEN** 瀏覽器只向本站發出請求
 
+#### Scenario: 瀏覽器的拼字檢查與翻譯
+- **WHEN** 使用者開啟了瀏覽器的雲端拼字檢查或整頁翻譯
+- **THEN** 工具頁以 `spellcheck="false"` 與 `translate="no"` 要求瀏覽器不處理名單內容
+
 ### Requirement: 名單不留存
 系統 MUST 只將範本與名單放在記憶體，MUST NOT 存入 localStorage、sessionStorage、IndexedDB 或 cookie。框架自動記錄的頁面捲動位置除外，且其中 MUST NOT 包含名單內容。
 

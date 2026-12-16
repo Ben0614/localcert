@@ -81,6 +81,8 @@ function handleConfirm(row: RosterRow) {
             <input
               type="text"
               autocomplete="off"
+              spellcheck="false"
+              :data-testid="`cell-${row.rowNumber}-${cell.index}`"
               :class="cell.issue && `is-${cell.issue.level}`"
               :value="cell.text"
               :aria-label="cell.label"
@@ -97,10 +99,16 @@ function handleConfirm(row: RosterRow) {
               <strong>必須處理：</strong>與第 {{ duplicateOf }} 列相同
             </p>
             <div class="row-actions">
-              <button v-if="duplicateOf" type="button" class="button is-small" @click="handleConfirm(row)">
+              <button v-if="duplicateOf" type="button" class="button is-small" :data-testid="`confirm-${row.rowNumber}`" @click="handleConfirm(row)">
                 是不同人，保留
               </button>
-              <button type="button" class="button is-small is-quiet" :aria-label="`移除第 ${row.rowNumber} 列`" @click="handleRemove(row)">
+              <button
+                type="button"
+                class="button is-small is-quiet"
+                :aria-label="`移除第 ${row.rowNumber} 列`"
+                :data-testid="`remove-${row.rowNumber}`"
+                @click="handleRemove(row)"
+              >
                 移除
               </button>
             </div>

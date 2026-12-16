@@ -48,6 +48,14 @@ test('名單不留在儲存空間', async ({ page, context }) => {
   expect(JSON.stringify(session)).not.toMatch(/王小明|陳小美|student\d+|example\.com/)
 })
 
+test('名單不會交給瀏覽器的拼字檢查與整頁翻譯', async ({ page }) => {
+  await uploadBoth(page, sample('students-ok.xlsx'))
+  await next(page, '資料預檢')
+  const name = page.getByTestId('cell-2-0')
+  await expect(name).toHaveValue('王小明')
+  expect(await name.evaluate((input: HTMLInputElement) => [input.spellcheck, input.translate])).toEqual([false, false])
+})
+
 test('重新整理後沒有先前的資料', async ({ page }) => {
   await uploadBoth(page, sample('students-ok.xlsx'))
   page.on('dialog', dialog => dialog.accept())

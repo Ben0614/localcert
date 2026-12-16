@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getCellText, parseRoster } from '../../app/utils/roster'
+import { cleanText, getCellText, parseRoster } from '../../app/utils/roster'
 import { editZip, makeRoster, readSample } from './helpers'
 
 const SHEET = 'xl/worksheets/sheet1.xml'
@@ -113,6 +113,46 @@ describe('讀取儲存格', () => {
       })
       expect(parse(bytes).rows[0]!.cells[0], `格式 ${id}`).toEqual({ problem: 'time-only' })
     }
+  })
+
+  it.each([
+    ['12小時', '[$-404]0"小時"'],
+    ['12小時', '[$-404]General"小時"'],
+    ['1,200', '[$-zh-TW]#,##0'],
+    ['NT$12', '[$NT$-404]#,##0'],
+  ])('地區代碼不會變成 $：%s（%s）', (expected, format) => {
+    expect(parseCell(expected === '1,200' ? 1200 : 12, format)).toEqual({ text: expected })
+  })
+
+  it.each([
+    ['王老師', '王', '[$-404]@"老師"'],
+    ['無', '無', '[DBNum1][$-404]General'],
+    ['請假', '請假', 'General"小時"'],
+    ['王小明', '王小明', '[$-404]0;[$-404]-0'],
+  ])('文字儲存格套用地區代碼時，不會變成 #NUM!：%s', (expected, value, format) => {
+    expect(parseCell(value, format)).toEqual({ text: expected })
+  })
+
+  it.each([
+    ['中文數字', 12, '[DBNum1][$-404]General'],
+    ['中文數字加單位', 12, '[DBNum1]0"小時"'],
+    ['中文數字的時間', 0.5, '[DBNum1][$-404]h"時"mm"分"'],
+  ])('%s 標記為無法讀取', (_, value, format) => {
+    expect(parseCell(value, format)).toEqual({ problem: 'chinese-number' })
+  })
+
+  it('上午/下午的時間擋下，同時有日期時只保留日期', () => {
+    expect(parseCell(0.75, '上午/下午h"時"mm"分"')).toEqual({ problem: 'time-only' })
+    expect(getCellText(parseCell(DATE + 0.75, 'yyyy/m/d 上午/下午 hh:mm'), 'iso')).toBe('2026-12-12')
+  })
+
+  it('引號中的 aaa 不是星期格式', () => {
+    expect(parseCell(12, '"aaa"0')).toEqual({ text: 'aaa12' })
+  })
+
+  it('移除不完整的 Unicode 字元，保留完整的罕用字', () => {
+    expect(cleanText('王\uD83D小\uDE00明')).toBe('王小明')
+    expect(cleanText('𠮷野👩\u200D🎓')).toBe('𠮷野👩\u200D🎓')
   })
 
   it('只有看不見的字元視為空白', () => {

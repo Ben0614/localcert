@@ -34,7 +34,7 @@ function load(fileName: string, bytes: Uint8Array) {
     <h3>沒有檔案？先用範例試試</h3>
     <ul>
       <li v-for="sample in samples" :key="sample.file">
-        <a :href="`/samples/${sample.file}`" download>{{ sample.label }}</a>
+        <a :href="`/samples/${sample.file}`" download :data-testid="`sample-${sample.file}`">{{ sample.label }}</a>
       </li>
     </ul>
   </div>
