@@ -455,9 +455,10 @@ progress {
 }
 
 .blocker {
-  flex: 1 1 12rem;
+  flex: 1; /* 不設基準寬度，手機上三個項目才排得進同一行 */
   margin: 0;
   text-align: end;
+  text-wrap: balance; /* 折行時避免單獨剩一個字 */
 }
 
 /* 介紹頁 */

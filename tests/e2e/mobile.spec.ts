@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { expectNoPageScroll, next, sample, uploadBoth } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { expectNoPageScroll, next, sample, uploadBoth, uploadTemplate } from './helpers'
 
 test.use({ viewport: { width: 375, height: 812 } })
 
@@ -36,4 +36,24 @@ test('手機寬度可以走完流程，整頁不會左右捲動', async ({ page 
   await page.getByTestId('generate').click()
   await expect(page.getByTestId('mock-send')).toBeVisible()
   await expectNoPageScroll(page)
+})
+
+/** 有提示文字時，「下一步」仍在「上一步」的同一行右側 */
+async function expectFooterInOneRow(page: Page) {
+  await expect(page.getByTestId('blocker')).toBeVisible()
+  const previous = (await page.getByTestId('previous').boundingBox())!
+  const nextButton = (await page.getByTestId('next').boundingBox())!
+  expect(nextButton.x).toBeGreaterThan(previous.x + previous.width)
+  expect(Math.abs((nextButton.y + nextButton.height / 2) - (previous.y + previous.height / 2))).toBeLessThan(1)
+}
+
+test('手機寬度出現提示時，「下一步」不會被擠到下一行', async ({ page }) => {
+  await page.goto('/app')
+  await expectFooterInOneRow(page)
+  await uploadTemplate(page)
+  await next(page, '名單與對應')
+  await expectFooterInOneRow(page)
+  await page.getByTestId('upload-xlsx').setInputFiles(sample('students-error.xlsx'))
+  await next(page, '資料預檢')
+  await expectFooterInOneRow(page)
 })

@@ -1,0 +1,18 @@
+指令：npm run test｜2026-12-16 19:48｜工具：Bash
+修正手機頁尾並重錄 QA 影片後的檢查（尚未 commit，基準 5ffe145）
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/cba24/Desktop/面試/localcert
+
+
+ Test Files  9 passed (9)
+      Tests  153 passed (153)
+   Start at  19:48:25
+   Duration  2.26s (tests 68%, import 28%, transform 3%, worker 1%)
+
+
+exit code：0

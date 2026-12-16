@@ -1,0 +1,80 @@
+指令：npm run qa:video｜2026-12-16 19:16｜工具：Bash
+第一次錄影：專案篩選寫錯，01～03 被手機寬度的版本覆蓋；手機影片只有左上角有畫面，其餘是灰色。影片沒有採用（見 ai-log 第 22 筆）
+
+> qa:video
+> playwright test --config playwright.qa.config.ts
+
+[WebServer] 
+[WebServer]  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  The css.devSourcemap option is deprecated. Please use dev.sourcemap.css instead.
+[WebServer] 
+[WebServer] 
+[WebServer]  WARN  "file:///C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/nitro-server/dist/runtime/utils/cache-driver.mjs" is imported by "virtual:#nitro-internal-virtual/storage", but could not be resolved – treating it as an external dependency.
+[WebServer] 
+
+Running 7 tests using 1 worker
+
+     1.1 [桌機] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:00] N1 介紹頁進入工具 (8.3s)
+     1.2 [桌機] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:08] N2 上傳範本並偵測變數 (2.7s)
+     1.3 [桌機] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:10] N3 上傳名單、自動配對、選民國年 (7.2s)
+     1.4 [桌機] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:18] N4 預檢通過，同名不同人不算重複 (4.6s)
+     1.5 [桌機] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:22] N5 預覽並切換學員 (6.1s)
+     1.6 [桌機] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:28] N6 產生並下載 ZIP (4.3s)
+     1.7 [桌機] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:33] N7 模擬寄送 (8.4s)
+  ok 1 [桌機] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 (42.2s)
+     2.1 [桌機] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:00] E1 擋住有問題的名單 (15.3s)
+     2.2 [桌機] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:15] E2 HTML 只顯示為文字 (3.0s)
+     2.3 [桌機] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:18] E3 就地修正空白姓名 (5.7s)
+     2.4 [桌機] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:24] E4 重複列確認為不同人 (6.3s)
+     2.5 [桌機] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:30] E5 改為移除重複列 (2.6s)
+     2.6 [桌機] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:32] E6 預覽中的 HTML 也只顯示為文字 (5.8s)
+     2.7 [桌機] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:38] E7 產生證書，Email 錯誤的學員不列入寄送 (14.1s)
+  ok 2 [桌機] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 (53.1s)
+     3.1 [桌機] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:00] F1 損壞的 Word 範本 (5.2s)
+     3.2 [桌機] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:05] F2 副檔名不符（PDF） (3.6s)
+     3.3 [桌機] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:08] F3 Excel 改名成 .docx (3.6s)
+     3.4 [桌機] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:12] F4 範本使用全形括號 (3.6s)
+     3.5 [桌機] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:16] F5 上傳正確範本後錯誤消失，再失敗時保留原檔 (5.8s)
+     3.6 [桌機] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:21] F6 文字檔改名成 .xlsx (7.2s)
+  ok 3 [桌機] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 (29.5s)
+     4.1 [手機寬度] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:00] N1 介紹頁進入工具 (8.3s)
+     4.2 [手機寬度] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:08] N2 上傳範本並偵測變數 (2.7s)
+     4.3 [手機寬度] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:10] N3 上傳名單、自動配對、選民國年 (7.2s)
+     4.4 [手機寬度] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:18] N4 預檢通過，同名不同人不算重複 (4.6s)
+     4.5 [手機寬度] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:22] N5 預覽並切換學員 (6.1s)
+     4.6 [手機寬度] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:28] N6 產生並下載 ZIP (4.2s)
+     4.7 [手機寬度] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 › [0:33] N7 模擬寄送 (8.4s)
+  ok 4 [手機寬度] › tests\qa\recording.spec.ts:59:1 › 01-正常流程-從介紹頁到模擬寄送 (41.8s)
+     5.1 [手機寬度] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:00] E1 擋住有問題的名單 (15.3s)
+     5.2 [手機寬度] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:15] E2 HTML 只顯示為文字 (3.2s)
+     5.3 [手機寬度] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:18] E3 就地修正空白姓名 (5.7s)
+     5.4 [手機寬度] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:24] E4 重複列確認為不同人 (6.6s)
+     5.5 [手機寬度] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:30] E5 改為移除重複列 (2.6s)
+     5.6 [手機寬度] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:33] E6 預覽中的 HTML 也只顯示為文字 (5.7s)
+     5.7 [手機寬度] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 › [0:39] E7 產生證書，Email 錯誤的學員不列入寄送 (14.1s)
+  ok 5 [手機寬度] › tests\qa\recording.spec.ts:128:1 › 02-異常流程-名單錯誤與就地修正 (53.6s)
+     6.1 [手機寬度] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:00] F1 損壞的 Word 範本 (5.2s)
+     6.2 [手機寬度] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:05] F2 副檔名不符（PDF） (3.6s)
+     6.3 [手機寬度] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:08] F3 Excel 改名成 .docx (3.6s)
+     6.4 [手機寬度] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:12] F4 範本使用全形括號 (3.6s)
+     6.5 [手機寬度] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:16] F5 上傳正確範本後錯誤消失，再失敗時保留原檔 (5.8s)
+     6.6 [手機寬度] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 › [0:21] F6 文字檔改名成 .xlsx (7.2s)
+  ok 6 [手機寬度] › tests\qa\recording.spec.ts:214:1 › 03-異常流程-檔案損壞或格式不符 (29.5s)
+     7.1 [手機寬度] › tests\qa\recording.spec.ts:256:1 › 04-手機寬度-完整流程 › [0:00] M1 介紹頁進入工具 (4.2s)
+     7.2 [手機寬度] › tests\qa\recording.spec.ts:256:1 › 04-手機寬度-完整流程 › [0:04] M2 上傳範本與名單、選民國年 (7.4s)
+     7.3 [手機寬度] › tests\qa\recording.spec.ts:256:1 › 04-手機寬度-完整流程 › [0:11] M3 預檢表格只在自己的區塊內捲動 (6.4s)
+     7.4 [手機寬度] › tests\qa\recording.spec.ts:256:1 › 04-手機寬度-完整流程 › [0:18] M4 預覽並切換學員 (4.1s)
+     7.5 [手機寬度] › tests\qa\recording.spec.ts:256:1 › 04-手機寬度-完整流程 › [0:22] M5 產生 ZIP 與模擬寄送 (11.0s)
+  ok 7 [手機寬度] › tests\qa\recording.spec.ts:256:1 › 04-手機寬度-完整流程 (33.4s)
+
+  7 passed (4.9m)
+exit code：0
