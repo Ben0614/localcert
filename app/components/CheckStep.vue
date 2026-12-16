@@ -12,9 +12,11 @@ const columns = computed(() => (store.roster?.headers ?? [])
 /** 一次整理好每一列要顯示的內容 */
 const tableRows = computed(() => store.rows.map((row) => {
   const check = store.check.rows.get(row.id)!
+  const levels = Object.values(check.cells).map(issue => issue.level)
   return {
     row,
     duplicateOf: check.duplicateOf,
+    level: check.duplicateOf || levels.includes('error') ? 'error' : levels[0],
     cells: columns.value.map(({ header, index }) => ({
       index,
       label: `第 ${row.rowNumber} 列${header}`,
@@ -70,8 +72,11 @@ function handleConfirm(row: RosterRow) {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="{ row, duplicateOf, cells } in tableRows" :key="row.id" :data-testid="`row-${row.rowNumber}`">
-          <th scope="row">{{ row.rowNumber }}</th>
+        <tr v-for="{ row, duplicateOf, level, cells } in tableRows" :key="row.id" :data-testid="`row-${row.rowNumber}`">
+          <th scope="row">
+            {{ row.rowNumber }}
+            <span v-if="level" class="issue" :class="`is-${level}`">{{ level === 'error' ? '必須處理' : '提醒' }}</span>
+          </th>
           <td v-for="cell in cells" :key="cell.index">
             <input
               type="text"

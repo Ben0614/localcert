@@ -24,7 +24,9 @@ export const useCertificateStore = defineStore('certificate', () => {
   const nameColumn = ref<number | null>(null)
   const emailColumn = ref<number | null>(null)
   const dateStyle = ref<DateStyle>('iso')
+  const isReading = ref(false)
   const isGenerating = ref(false)
+  const isSending = ref(false)
   const zip = shallowRef<Uint8Array | null>(null)
   const sendResults = shallowRef<MockSendResult[] | null>(null)
 
@@ -80,7 +82,7 @@ export const useCertificateStore = defineStore('certificate', () => {
   const blocker = computed(() => getBlocker(step.value))
 
   function canGoTo(target: number): boolean {
-    if (isGenerating.value || target < 1 || target > LAST_STEP || target > furthestStep.value) return false
+    if (isReading.value || isGenerating.value || target < 1 || target > LAST_STEP || target > furthestStep.value) return false
     return Array.from({ length: target - 1 }, (_, index) => index + 1).every(previous => getBlocker(previous) === null)
   }
 
@@ -89,7 +91,7 @@ export const useCertificateStore = defineStore('certificate', () => {
   }
 
   function goNext() {
-    if (isGenerating.value || blocker.value || step.value === LAST_STEP) return
+    if (isReading.value || isGenerating.value || blocker.value || step.value === LAST_STEP) return
     step.value++
     furthestStep.value = Math.max(furthestStep.value, step.value)
   }
@@ -98,10 +100,13 @@ export const useCertificateStore = defineStore('certificate', () => {
   function clearResults() {
     zip.value = null
     sendResults.value = null
+    isSending.value = false
   }
 
   function findColumn(header: string): number | null {
-    const index = roster.value?.headers.findIndex(item => item.toLowerCase() === header.toLowerCase()) ?? -1
+    const headers = roster.value?.headers ?? []
+    const exact = headers.indexOf(header)
+    const index = exact >= 0 ? exact : headers.findIndex(item => item.toLowerCase() === header.toLowerCase())
     return index < 0 ? null : index
   }
 
@@ -177,12 +182,13 @@ export const useCertificateStore = defineStore('certificate', () => {
     nameColumn.value = null
     emailColumn.value = null
     dateStyle.value = 'iso'
+    isReading.value = false
     isGenerating.value = false
     mapVariables()
   }
 
   return {
-    step, template, roster, removedCount, mapping, nameColumn, emailColumn, dateStyle, isGenerating, zip, sendResults,
+    step, template, roster, removedCount, mapping, nameColumn, emailColumn, dateStyle, isReading, isGenerating, isSending, zip, sendResults,
     rows, hasDates, usedColumns, check, certificates, blocker,
     canGoTo, goTo, goNext, setTemplate, setRoster, setMapping, setNameColumn, setEmailColumn, setDateStyle,
     editCell, removeRow, confirmDistinct, reset,

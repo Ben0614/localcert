@@ -30,6 +30,11 @@ function openTemplate(bytes: Uint8Array): PizZip {
   return zip
 }
 
+/** Word 的不斷行空格看起來和一般空格相同，視為同一個變數 */
+function normalizeTag(tag: string): string {
+  return tag.replace(/\u00A0/g, ' ')
+}
+
 /** 逐字檢查一段文字的大括號，回傳其中的原始標記 */
 function readTags(text: string): string[] {
   if (/[｛｝]/.test(text)) {
@@ -42,7 +47,7 @@ function readTags(text: string): string[] {
     throw new UserError(`範本的大括號沒有成對，請檢查「${nearby}」附近`)
   }
 
-  const tags = [...text.matchAll(/\{([^{}]*)\}/g)].map(match => match[1]!)
+  const tags = [...text.matchAll(/\{([^{}]*)\}/g)].map(match => normalizeTag(match[1]!))
   for (const tag of tags) {
     if (!tag.trim()) {
       throw new UserError('範本中有空的大括號 {}，請填入變數名稱，例如 {姓名}')
@@ -53,6 +58,16 @@ function readTags(text: string): string[] {
     }
   }
   return tags
+}
+
+/** 綁定文件屬性的欄位，Word 開啟時會用屬性的內容蓋掉填好的文字 */
+function rejectBoundFields(xml: string) {
+  for (const [field] of xml.matchAll(/<w(?:15)?:dataBinding\b[\s\S]*?<\/w:sdt>/g)) {
+    const text = field.replace(/<[^>]*>/g, '')
+    if (/[{}]/.test(text)) {
+      throw new UserError(`「${text.trim()}」放在 Word 的文件屬性欄位中，開啟證書時會被改掉。請刪除這個欄位，改成直接輸入文字`)
+    }
+  }
 }
 
 /** docxtemplater 不處理章節附註、圖表等位置，變數會原樣印在證書上，所以要擋下 */
@@ -69,11 +84,15 @@ function rejectUnsupportedParts(zip: PizZip, supported: string[]) {
 
 export function parseTemplate(fileName: string, bytes: Uint8Array): Template {
   const zip = openTemplate(bytes)
+  if (!/<\/(?:\w+:)?document>\s*$/.test(zip.file(findMainPart(zip, 'docx')!)!.asText())) {
+    throw new UserError('檔案無法讀取，可能已經損壞，請重新存檔後再試一次')
+  }
   const doc = new Docxtemplater(zip, { delimiters: UNUSED_DELIMITERS, errorLogging: false })
   // 套件有這個方法，但型別沒有宣告
   const parts = (doc as unknown as { getTemplatedFiles(): string[] }).getTemplatedFiles()
   const tags = [...new Set(parts.flatMap(path => readTags(doc.getFullText(path))))]
   rejectUnsupportedParts(zip, parts)
+  parts.forEach(path => rejectBoundFields(zip.file(path)!.asText()))
   if (tags.length === 0) {
     throw new UserError('範本中找不到變數，請在 Word 要填入資料的位置輸入大括號，例如 {姓名}')
   }
@@ -84,11 +103,19 @@ export function parseTemplate(fileName: string, bytes: Uint8Array): Template {
 export function renderCertificate(template: Template, values: Record<string, string>): Uint8Array {
   const data = Object.fromEntries(template.tags.map((tag) => {
     const value = values[tag.trim()]
-    // docxtemplater 缺值時不會報錯，而是印出 undefined
     if (!value) throw new Error('缺少變數的內容')
     return [tag, value]
   }))
-  const doc = new Docxtemplater(openTemplate(template.bytes), { errorLogging: false })
+  const doc = new Docxtemplater(openTemplate(template.bytes), {
+    errorLogging: false,
+    // docxtemplater 用原始文字查詢，含不斷行空格的變數會找不到，改用統一後的名稱再找一次。
+    // 還是找不到就丟錯，預設會印出 undefined
+    nullGetter: (part) => {
+      const value = data[normalizeTag(part.value ?? '')]
+      if (!value) throw new Error('範本的變數沒有對應的內容')
+      return value
+    },
+  })
   doc.render(data)
   // 預設不壓縮，檔案會變成三倍以上
   return doc.getZip().generate({ type: 'uint8array', compression: 'DEFLATE' })
@@ -109,6 +136,6 @@ export function getPreview(template: Template, values: Record<string, string>): 
       .join(''))
     .filter(text => text.trim())
     .map(text => text.split(/(\{[^{}]+\})/).filter(Boolean).map(part => part.startsWith('{')
-      ? { text: values[part.slice(1, -1).trim()] ?? part, filled: true }
+      ? { text: values[normalizeTag(part.slice(1, -1)).trim()] ?? part, filled: true }
       : { text: part, filled: false }))
 }

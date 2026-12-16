@@ -61,6 +61,13 @@ describe('依序完成步驟', () => {
     expect(store.hasDates).toBe(false)
   })
 
+  it('欄名只有大小寫不同時，優先配對完全相同的', () => {
+    const store = useCertificateStore()
+    store.setTemplate(parseTemplate('範本.docx', templateWith('{name}{EMAIL}')))
+    store.setRoster(parseRoster('名單.xlsx', makeRoster([['Name', 'name', 'Email'], ['ENG', '中文', 'a@example.com']])))
+    expect(store.mapping).toMatchObject({ name: 1, EMAIL: 2 })
+  })
+
   it('預估檔案超過 200 MB', () => {
     const store = useCertificateStore()
     store.setTemplate({ ...sampleTemplate, bytes: new Uint8Array(2 * 1024 * 1024) })
@@ -103,6 +110,14 @@ describe('依序完成步驟', () => {
     store.isGenerating = true
     store.goTo(1)
     expect(store.step).toBe(5)
+  })
+
+  it('讀取檔案期間不能切換步驟', () => {
+    const store = startAt(2)
+    store.isReading = true
+    store.goTo(1)
+    store.goNext()
+    expect(store.step).toBe(2)
   })
 })
 

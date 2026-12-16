@@ -7,8 +7,8 @@ const samples = [
   { file: 'students-error.xlsx', label: '有錯誤的名單（Excel）' },
 ]
 
-async function load(file: File) {
-  store.setTemplate(parseTemplate(file.name, await readOfficeFile(file, 'docx')))
+function load(fileName: string, bytes: Uint8Array) {
+  store.setTemplate(parseTemplate(fileName, bytes))
   return true
 }
 </script>

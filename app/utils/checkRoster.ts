@@ -1,5 +1,5 @@
 import type { DateStyle } from './formatDate'
-import { getCellText, type CellProblem, type RosterRow } from './roster'
+import { getCellText, type Cell, type CellProblem, type RosterRow } from './roster'
 
 export interface CellIssue {
   level: 'error' | 'warning'
@@ -31,6 +31,7 @@ const MAX_NAME_LENGTH = 10
 const PROBLEM_MESSAGES: Record<CellProblem, string> = {
   'formula-error': 'Excel 公式錯誤，請直接填寫正確內容',
   'weekday-only': '無法讀取這個星期格式，請直接填寫',
+  'time-only': '無法讀取這個時間格式，請直接填寫',
 }
 
 export function getEmailProblem(email: string): string | null {
@@ -41,6 +42,12 @@ export function getEmailProblem(email: string): string | null {
 /** 以看得到的字元計算字數，罕用字與組合字都算一個字 */
 function countCharacters(text: string): number {
   return [...new Intl.Segmenter('zh-Hant', { granularity: 'grapheme' }).segment(text)].length
+}
+
+/** 證書只顯示日期，但同一天不同時間的兩列不算重複 */
+function getCompareText(cell: Cell, dateStyle: DateStyle): string {
+  const hasTime = 'date' in cell && cell.date.getTime() % 86_400_000 !== 0
+  return hasTime ? cell.date.toISOString() : getCellText(cell, dateStyle)
 }
 
 function checkCell(row: RosterRow, column: number, options: CheckOptions): CellIssue | null {
@@ -78,7 +85,7 @@ export function checkRoster(rows: RosterRow[], options: CheckOptions): RosterChe
     }
 
     // 比對所有欄位，包含範本沒有使用的。只有姓名相同不算重複
-    const key = JSON.stringify(row.cells.map(cell => getCellText(cell, options.dateStyle)))
+    const key = JSON.stringify(row.cells.map(cell => getCompareText(cell, options.dateStyle)))
     const duplicateOf = firstSeen.get(key)
     if (duplicateOf === undefined) {
       firstSeen.set(key, row.rowNumber)

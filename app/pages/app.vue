@@ -55,7 +55,7 @@ onUnmounted(() => {
       </button>
       <template v-if="store.step < STEPS.length">
         <p v-if="store.blocker" class="blocker" data-testid="blocker">{{ store.blocker }}</p>
-        <button type="button" class="button" :disabled="store.blocker !== null" data-testid="next" @click="store.goNext">下一步</button>
+        <button type="button" class="button" :disabled="store.blocker !== null || store.isReading" data-testid="next" @click="store.goNext">下一步</button>
       </template>
     </footer>
   </main>

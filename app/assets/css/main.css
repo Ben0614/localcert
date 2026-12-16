@@ -241,7 +241,7 @@ mark {
 }
 
 /* 由程式移動的焦點，不是可以操作的元件 */
-.step-content h2:focus, .summary:focus {
+.step-content [tabindex="-1"]:focus {
   outline: none;
 }
 
@@ -365,6 +365,18 @@ thead th {
 }
 
 tbody :is(th, td) {
+  white-space: nowrap;
+}
+
+/* 左右捲動時仍看得到列號與是否有問題 */
+tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface);
+}
+
+tbody th .issue {
+  display: block;
   white-space: nowrap;
 }
 

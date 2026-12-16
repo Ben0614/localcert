@@ -52,6 +52,15 @@ describe('預檢', () => {
     expect(checkRoster(rows, options).errorCount).toBe(0)
   })
 
+  it('同一天但時間不同，不算重複', () => {
+    const at = (hour: number) => ({ date: new Date(Date.UTC(2026, 11, 12, hour)) })
+    const countErrors = (first: string | Cell, second: string | Cell) =>
+      checkRoster(makeRows(['王小明', first, 'a@example.com'], ['王小明', second, 'a@example.com']), options).errorCount
+    expect(countErrors(at(9), at(14))).toBe(0)
+    expect(countErrors(at(9), at(9))).toBe(1)
+    expect(countErrors(at(0), '2026-12-12')).toBe(1)
+  })
+
   it('確認為不同人後只放行該列', () => {
     const row = ['王小明', 'Excel', 'a@example.com']
     const rows = makeRows(row, row, row)

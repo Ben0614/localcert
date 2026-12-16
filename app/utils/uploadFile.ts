@@ -4,8 +4,8 @@ import PizZip from 'pizzip'
 export class UserError extends Error {}
 
 /** 非預期的錯誤只顯示通用訊息，不讓原始內容出現在畫面上 */
-export function toUserMessage(error: unknown): string {
-  return error instanceof UserError ? error.message : '處理時發生問題，請再試一次'
+export function toUserMessage(error: unknown, fallback = '處理時發生問題，請再試一次'): string {
+  return error instanceof UserError ? error.message : fallback
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024

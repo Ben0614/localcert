@@ -70,6 +70,22 @@ describe('拒絕不能使用的範本', () => {
   })
 })
 
+describe('拒絕會產生錯誤證書的檔案', () => {
+  it('變數放在文件屬性欄位', () => {
+    const field = '<w:sdt><w:sdtPr><w:dataBinding w:xpath="/ns1:coreProperties[1]/ns0:title[1]" w:storeItemID="{6C3C8BC8-F283-45AE-878A-BAB7291924A1}"/><w:text/></w:sdtPr><w:sdtContent><w:r><w:t>$1</w:t></w:r></w:sdtContent></w:sdt>'
+    const withField = (text: string) => editZip(sample, {
+      [DOCUMENT]: xml => xml.replace('<w:body>', `<w:body><w:p>${field.replace('$1', text)}</w:p>`),
+    })
+    expect(() => parse(withField('{課程}'))).toThrow('「{課程}」放在 Word 的文件屬性欄位')
+    expect(parse(withField('一般文字')).variables).toEqual(['姓名', '課程', '日期'])
+  })
+
+  it('內文不完整', () => {
+    const bytes = editZip(sample, { [DOCUMENT]: xml => xml.slice(0, 3000) })
+    expect(() => parse(bytes)).toThrow('可能已經損壞')
+  })
+})
+
 describe('忽略文件屬性的括號', () => {
   it('內文改名後不要求屬性中的舊變數', () => {
     expect(parse(templateWith('{學員}')).variables).toEqual(['學員', '課程', '日期'])
@@ -97,6 +113,12 @@ describe('產生一份證書', () => {
     const template = parse(templateWith('{ 姓名 }'))
     expect(template.variables).toEqual(['姓名', '課程', '日期'])
     expect(readText(renderCertificate(template, values))).toContain('茲證明王小明已完成')
+  })
+
+  it('大括號內有不斷行空格', () => {
+    const template = parse(templateWith('{姓名\u00A0}{學員\u00A0編號}'))
+    expect(template.variables).toEqual(['姓名', '學員 編號', '課程', '日期'])
+    expect(readText(renderCertificate(template, { ...values, '學員 編號': 'A01' }))).toContain('茲證明王小明A01已完成')
   })
 
   it('特殊字元以純文字保存', () => {

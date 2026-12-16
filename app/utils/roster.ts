@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx'
 import { formatDate, type DateStyle } from './formatDate'
 import { UserError } from './uploadFile'
 
-export type CellProblem = 'formula-error' | 'weekday-only'
+export type CellProblem = 'formula-error' | 'weekday-only' | 'time-only'
 export type Cell = { text: string } | { date: Date } | { problem: CellProblem }
 
 export interface RosterRow {
@@ -28,7 +28,9 @@ const MAX_COLUMNS = 100
 
 /** 清理儲存格文字：換行改成空格、移除控制字元與前後空白 */
 export function cleanText(text: string): string {
-  return text.replace(/[\r\n\t]+/g, ' ').replace(/[\p{Cc}￾￿]/gu, '').trim()
+  const cleaned = text.replace(/[\r\n\t]+/g, ' ').replace(/[\p{Cc}\uFFFE\uFFFF]/gu, '').trim()
+  // 只有零寬字元等看不見的內容，視為空白
+  return cleaned.replace(/\p{Cf}/gu, '').trim() ? cleaned : ''
 }
 
 export function getCellText(cell: Cell, dateStyle: DateStyle): string {
@@ -48,19 +50,32 @@ function classifyFormat(format: string): 'date' | 'weekday' | 'other' {
   return /d{3}|a{3}/.test(code) ? 'weekday' : 'other'
 }
 
+/** SheetJS 會丟掉「General」後面的文字，例如把 3小時 讀成 3，所以先把 General 換成數字本身 */
+function formatGeneral(value: number, format: string): string {
+  // 有專門給負數的段落時，Excel 不會自動加負號
+  const number = XLSX.SSF.format('General', format.includes(';') ? Math.abs(value) : value)
+  const literal = format.replace(/"[^"]*"|\\.|General/gi, match => /^general$/i.test(match) ? `"${number}"` : match)
+  return XLSX.SSF.format(literal, value)
+}
+
 function readCell(cell: XLSX.CellObject | undefined): Cell {
   if (!cell) return { text: '' }
   if (cell.t === 'e') return { problem: 'formula-error' }
 
   const format = typeof cell.z === 'string' ? cell.z : undefined
   if (cell.t === 'd' && cell.v instanceof Date) {
-    // 東亞語系的內建日期格式讀不到代碼，但 SheetJS 仍會回報為日期
+    // SheetJS 不會判斷上下午，會直接顯示「上午/下午」
+    if (format?.includes('上午/下午')) return { problem: 'time-only' }
+    // 東亞語系的內建格式讀不到代碼，日期與時間（如 18時30分）都會回報為日期
     const kind = format ? classifyFormat(format) : 'date'
-    if (kind === 'date') return { date: cell.v }
+    // 純時間的日期部分是 Excel 的起始日（1899 或 1904 年），用來分辨兩者
+    if (kind === 'date') return cell.v.getTime() < Date.UTC(1904, 0, 2) ? { problem: 'time-only' } : { date: cell.v }
     if (kind === 'weekday') return { problem: 'weekday-only' }
   }
   // 中文的星期格式（aaaa）會被 SheetJS 當成數字，顯示文字是 $aaaa
   if (cell.t === 'n' && format && /a{3}/i.test(format)) return { problem: 'weekday-only' }
+
+  if (typeof cell.v === 'number' && format && /General./i.test(format)) return { text: cleanText(formatGeneral(cell.v, format)) }
 
   return { text: cleanText(cell.w ?? String(cell.v ?? '')) }
 }

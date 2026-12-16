@@ -40,11 +40,13 @@ test('正常流程：從介紹頁走到下載 ZIP 與模擬寄送', async ({ pag
   const zip = await zipDownload
   expect(zip.suggestedFilename()).toBe('證書.zip')
   await expect(page.getByTestId('generate-status')).toContainText('已完成 5 份')
+  await expect(page.getByTestId('generate-status')).toBeFocused()
 
   const certificates = await readCertificates(zip)
   expect(Object.keys(certificates)).toEqual(['王小明.docx', '陳小美.docx', '王小明-2.docx', '林測試.docx', '張範例.docx'])
   for (const [fileName, text] of Object.entries(certificates)) {
     expect(text).toContain(fileName.replace(/(-2)?\.docx$/, ''))
+    expect(text).toContain('「Excel 入門工作坊」')
     expect(text).toContain('115年12月12日')
     expect(text).not.toMatch(/undefined|[{}]/)
   }
@@ -59,6 +61,10 @@ test('正常流程：從介紹頁走到下載 ZIP 與模擬寄送', async ({ pag
   await expect(mockSend.getByRole('row').filter({ hasText: 'student03@example.com' })).toContainText('王小明-2.docx')
   await page.getByTestId('send').click()
   await expect(page.getByTestId('mock-send-status')).toHaveText('模擬寄送中…')
+  await expect(page.getByTestId('mock-send-status')).toBeFocused()
+  // 切換步驟再回來，也不能重複寄送
+  await page.getByTestId('step-4').click()
+  await page.getByTestId('step-5').click()
   await expect(page.getByTestId('send')).toBeDisabled()
   await expect(page.getByTestId('mock-send-status')).toHaveText('已完成 5 位的模擬寄送')
   await expect(mockSend).toContainText('模擬寄送，未實際發信')

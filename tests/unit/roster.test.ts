@@ -75,7 +75,7 @@ describe('讀取儲存格', () => {
 
   it('讀不到格式代碼的東亞日期仍視為日期', () => {
     const bytes = editZip(makeRoster([['日期'], [{ value: DATE, format: 'm/d/yy' }]]), {
-      'xl/styles.xml': xml => xml.replace(/numFmtId="14"/g, 'numFmtId="57"'),
+      'xl/styles.xml': xml => xml.replace(/<xf numFmtId="[1-9]\d*"/g, '<xf numFmtId="57"'),
     })
     expect(getCellText(parse(bytes).rows[0]!.cells[0]!, 'roc')).toBe('115年12月12日')
   })
@@ -91,6 +91,33 @@ describe('讀取儲存格', () => {
     ['HTML', '<img src=x onerror=alert(1)>', undefined, '<img src=x onerror=alert(1)>'],
   ])('%s 使用顯示的文字', (_, value, format, expected) => {
     expect(parseCell(value, format)).toEqual({ text: expected })
+  })
+
+  it.each([
+    ['3小時', 3, 'General"小時"'],
+    ['共3小時', 3, '"共"General"小時"'],
+    ['1.5 hr', 1.5, 'General\\ "hr"'],
+    ['-2小時', -2, 'General"小時"'],
+    ['0小時', 0, 'General"小時"'],
+    ['負2', -2, 'General"小時";"負"General'],
+    ['3少', 3, '[>=10]General"多";General"少"'],
+    ['General 3', 3, '"General "General""'],
+  ])('通用格式加上文字：%s', (expected, value, format) => {
+    expect(parseCell(value, format)).toEqual({ text: expected })
+  })
+
+  it('中文時間不會變成 1899 年', () => {
+    for (const id of [14, 32, 33, 55, 56]) {
+      const bytes = editZip(makeRoster([['時間'], [{ value: 18.5 / 24, format: 'h:mm' }]]), {
+        'xl/styles.xml': xml => xml.replace(/<xf numFmtId="[1-9]\d*"/g, `<xf numFmtId="${id}"`),
+      })
+      expect(parse(bytes).rows[0]!.cells[0], `格式 ${id}`).toEqual({ problem: 'time-only' })
+    }
+  })
+
+  it('只有看不見的字元視為空白', () => {
+    expect(parseCell('\u200B\u200D')).toEqual({ text: '' })
+    expect(parseCell('👩\u200D🎓')).toEqual({ text: '👩\u200D🎓' })
   })
 
   it.each([['中文星期', '[$-404]aaaa'], ['英文星期', 'dddd']])('%s 標記為無法讀取', (_, format) => {

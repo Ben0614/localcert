@@ -58,6 +58,33 @@ test('離開前先確認，確認後清空資料', async ({ page }) => {
   await expect(page.getByTestId('next')).toBeDisabled()
 })
 
+test('讀取檔案期間鎖住步驟，離開後不會把名單寫回來', async ({ page }) => {
+  await page.goto('/app')
+  await uploadTemplate(page)
+  await next(page, '名單與對應')
+  // 模擬讀取很慢的檔案，例如雲端硬碟
+  await page.evaluate(() => {
+    const original = File.prototype.arrayBuffer
+    File.prototype.arrayBuffer = async function () {
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      Object.assign(window, { isRead: true })
+      return original.call(this)
+    }
+  })
+  await page.getByTestId('upload-xlsx').setInputFiles(sample('students-ok.xlsx'))
+  await expect(page.getByTestId('upload-xlsx-status')).toHaveText('正在讀取名單…')
+  await expect(page.getByTestId('previous')).toBeDisabled()
+  await expect(page.getByTestId('step-1')).toBeDisabled()
+
+  await page.getByRole('link', { name: '回介紹頁' }).click()
+  await expect(page.getByTestId('landing-page')).toBeVisible()
+  await page.waitForFunction(() => 'isRead' in window)
+  await page.getByTestId('start').click()
+  await uploadTemplate(page)
+  await next(page, '名單與對應')
+  await expect(page.getByTestId('people-count')).toHaveCount(0)
+})
+
 test('沒有上傳名單時，離開不會提醒', async ({ page }) => {
   let hasDialog = false
   page.on('dialog', (dialog) => {

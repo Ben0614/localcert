@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const store = useCertificateStore()
-const isSending = ref(false)
+const statusText = useTemplateRef('statusText')
 
 const people = computed(() => store.certificates.map(certificate => ({ certificate, problem: getEmailProblem(certificate.email) })))
 const recipients = computed(() => people.value.filter(({ problem }) => !problem).map(({ certificate }) => certificate))
@@ -8,11 +8,13 @@ const skipped = computed(() => people.value.filter(({ problem }) => problem))
 
 async function handleSend() {
   const { zip } = store
-  isSending.value = true
+  store.isSending = true
+  statusText.value?.focus() // 按鈕會停用，焦點移到狀態文字才不會消失
   const results = await mockSend(recipients.value)
   // 等待期間如果修改了資料，這次的結果就不能再用
-  if (store.zip === zip) store.sendResults = results
-  isSending.value = false
+  if (store.zip !== zip) return
+  store.sendResults = results
+  store.isSending = false
 }
 </script>
 
@@ -54,12 +56,12 @@ async function handleSend() {
 
     <template v-if="!store.sendResults">
       <p v-if="!recipients.length">沒有可以寄送的 Email，請回到預檢修正。</p>
-      <button type="button" class="button" :disabled="isSending || !recipients.length" data-testid="send" @click="handleSend">
+      <button type="button" class="button" :disabled="store.isSending || !recipients.length" data-testid="send" @click="handleSend">
         確認模擬寄送給 {{ recipients.length }} 位
       </button>
     </template>
-    <p role="status" data-testid="mock-send-status">
-      <template v-if="isSending">模擬寄送中…</template>
+    <p ref="statusText" role="status" tabindex="-1" data-testid="mock-send-status">
+      <template v-if="store.isSending">模擬寄送中…</template>
       <template v-else-if="store.sendResults">已完成 {{ store.sendResults.length }} 位的模擬寄送</template>
     </p>
   </section>

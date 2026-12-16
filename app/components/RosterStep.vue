@@ -3,8 +3,8 @@ import { DATE_STYLES } from '~/utils/formatDate'
 
 const store = useCertificateStore()
 
-async function load(file: File) {
-  const roster = parseRoster(file.name, await readOfficeFile(file, 'xlsx'))
+function load(fileName: string, bytes: Uint8Array) {
+  const roster = parseRoster(fileName, bytes)
   if (store.roster && !window.confirm('更換名單後，畫面上的修改將消失。確定要更換嗎？')) return false
   store.setRoster(roster)
   return true
