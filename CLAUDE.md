@@ -101,6 +101,24 @@ routeRules: {
 - 每完成一個任務，執行 `npm run lint` 和 `npm run test`，全部通過才算完成
 - 互動元素加上穩定的 `data-testid`，方便 Playwright 測試
 
+## 紀錄規則（初試要繳交的證據）
+
+開發過程中請自動留下以下紀錄，全部放在 `docs/records/`，並跟著程式碼一起 commit：
+
+- **指令輸出**：執行 hook 測試、`lint`、`test`、`test:e2e`、`npm audit`、`/security-review` 等驗證時，把完整輸出存成 `docs/records/logs/<YYYYMMDD-HHmm>-<名稱>.txt`，第一行寫執行的指令、時間與使用的工具（Bash 或 PowerShell）
+- **AI 協作日誌** `docs/records/ai-log.md`：發生以下情況時新增一筆，欄位為日期、情境、我的要求、AI 原本的產出、問題或決定、最後怎麼處理、證據檔案
+  - 我否決或修改了你的提議
+  - 你的產出被發現有錯誤或不安全（不論是誰發現的）
+  - 被 ESLint、hook、`/code-review`、`/security-review` 或 SonarQube 擋下或指出問題
+  - 明顯節省大量時間的步驟
+- **資安紀錄** `docs/records/security.md`：維護風險對照表，欄位為風險、防護措施、驗證方式、實際結果、證據檔案
+- **資安驗證截圖**：用 Playwright 截取驗證畫面（例如錯誤標示、XSS 內容只顯示為純文字、模擬寄送標示），存到 `docs/records/screenshots/`，檔名描述畫面內容
+
+紀錄原則：
+- 照實記錄，不得美化，也不得省略你自己的錯誤
+- 「實際結果」只能填實際執行得到的結果，沒有執行過的寫「尚未驗證」
+- 紀錄中不得出現真實個資、token、密碼
+
 ## 強制規則（不得修改或繞過）
 
 以下設定用來強制執行上面的資安要求，**不得修改、關閉，也不得用 `eslint-disable` 或 `// NOSONAR` 註解繞過**。若規則擋住了你，請改寫程式碼，或停下來問我。
