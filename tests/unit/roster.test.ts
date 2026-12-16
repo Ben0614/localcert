@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import { getCellText, parseRoster } from '../../app/utils/roster'
+import { editZip, makeRoster, readSample } from './helpers'
+
+const SHEET = 'xl/worksheets/sheet1.xml'
+const DATE = 46368 // Excel 序號，等於 2026-12-12
+const parse = (bytes: Uint8Array) => parseRoster('名單.xlsx', bytes)
+const people = (count: number) => Array.from({ length: count }, (_, index) => [`學員${index + 1}`])
+
+/** 讀取單一儲存格 */
+function parseCell(value: unknown, format?: string) {
+  return parse(makeRoster([['姓名', '資料'], ['王小明', { value, format }]])).rows[0]!.cells[1]!
+}
+
+describe('讀取名單', () => {
+  it('範例名單', () => {
+    const roster = parse(readSample('students-ok.xlsx'))
+    expect(roster.headers).toEqual(['姓名', '課程', '日期', 'Email'])
+    expect(roster.rows).toHaveLength(5)
+    expect(roster.rows[0]).toMatchObject({ rowNumber: 2, confirmedDistinct: false })
+    expect(roster.rows[0]!.cells.map(cell => getCellText(cell, 'roc')))
+      .toEqual(['王小明', 'Excel 入門工作坊', '115年12月12日', 'student01@example.com'])
+  })
+
+  it('夾雜空白列時不遺漏學員，列號與 Excel 相同', () => {
+    const rows: string[][] = people(494)
+    for (let index = 19; index < 520; index += 20) rows.splice(index, 0, index % 40 === 19 ? [] : ['  '])
+    const roster = parse(makeRoster([['姓名'], ...rows]))
+    expect(roster.rows).toHaveLength(494)
+    expect(roster.rows.at(-1)!.cells).toEqual([{ text: '學員494' }])
+    expect(roster.rows.at(-1)!.rowNumber).toBe(520) // 最後一個空白列在第 521 列
+  })
+
+  it.each([
+    ['只有欄名', [['姓名', '課程']], '沒有資料'],
+    ['空的工作表', [[]], '沒有資料'],
+    ['欄名重複', [['姓名', '姓名'], ['王小明', '陳小美']], '「姓名」重複'],
+    ['缺少欄名', [['姓名', ''], ['王小明', 'A001']], '第 B 欄'],
+    ['超過 500 人', [['姓名'], ...people(501)], '501 人'],
+    ['超過 100 欄', [Array.from({ length: 101 }, (_, index) => `欄${index}`), ['王小明']], '範圍超過'],
+  ])('拒絕：%s', (_, rows, message) => {
+    expect(() => parse(makeRoster(rows))).toThrow(message)
+  })
+
+  it('剛好 500 人可以使用', () => {
+    expect(parse(makeRoster([['姓名'], ...people(500)])).rows).toHaveLength(500)
+  })
+
+  it('忽略沒有欄名也沒有資料的欄', () => {
+    const roster = parse(makeRoster([['姓名', '', '課程'], ['王小明', '', 'Excel']]))
+    expect(roster.headers).toEqual(['姓名', '課程'])
+    expect(roster.rows[0]!.cells).toEqual([{ text: '王小明' }, { text: 'Excel' }])
+  })
+
+  it('檔案沒有記錄範圍時，不會默默漏掉後面的列', () => {
+    const bytes = editZip(makeRoster([['姓名'], ['王小明']]), {
+      [SHEET]: xml => xml.replace(/<dimension[^>]*\/>/, '')
+        .replace('</sheetData>', '<row r="6000"><c r="A6000" t="str"><v>最後一位</v></c></row></sheetData>'),
+    })
+    expect(() => parse(bytes)).toThrow('範圍超過 5000 列')
+  })
+})
+
+describe('讀取儲存格', () => {
+  it.each([
+    ['日期', 'yyyy/m/d'],
+    ['民國年', '[$-404]e/m/d'],
+    ['民國年全名', '[$-404]ggge"年"m"月"d"日"'],
+    ['日期加時間', 'm/d/yy h:mm'],
+    ['長日期', '[$-F800]dddd, mmmm dd, yyyy'],
+    ['年月', 'yyyy"年"m"月"'],
+  ])('%s 視為日期', (_, format) => {
+    expect(getCellText(parseCell(DATE, format), 'zh')).toBe('2026年12月12日')
+  })
+
+  it('讀不到格式代碼的東亞日期仍視為日期', () => {
+    const bytes = editZip(makeRoster([['日期'], [{ value: DATE, format: 'm/d/yy' }]]), {
+      'xl/styles.xml': xml => xml.replace(/numFmtId="14"/g, 'numFmtId="57"'),
+    })
+    expect(getCellText(parse(bytes).rows[0]!.cells[0]!, 'roc')).toBe('115年12月12日')
+  })
+
+  it.each([
+    ['開頭為零的編號', 7, '000', '007'],
+    ['一般數字', DATE, undefined, '46368'],
+    ['小數', 1.5, '0.00', '1.50'],
+    ['時間', 0.75, 'h:mm', '18:00'],
+    ['時數', 1.25, '[h]:mm', '30:00'],
+    ['直接輸入的民國年', '115年12月12日', undefined, '115年12月12日'],
+    ['空白、換行與控制字元', ' 王\r\n小\u0007明　', undefined, '王 小明'],
+    ['HTML', '<img src=x onerror=alert(1)>', undefined, '<img src=x onerror=alert(1)>'],
+  ])('%s 使用顯示的文字', (_, value, format, expected) => {
+    expect(parseCell(value, format)).toEqual({ text: expected })
+  })
+
+  it.each([['中文星期', '[$-404]aaaa'], ['英文星期', 'dddd']])('%s 標記為無法讀取', (_, format) => {
+    expect(parseCell(DATE, format)).toEqual({ problem: 'weekday-only' })
+  })
+
+  it('公式錯誤標記為無法讀取', () => {
+    const bytes = editZip(makeRoster([['姓名', '課程'], ['王小明', 1]]), {
+      [SHEET]: xml => xml.replace(/<c r="B2"[^>]*>.*?<\/c>/, '<c r="B2" t="e"><v>#N/A</v></c>'),
+    })
+    expect(parse(bytes).rows[0]!.cells[1]).toEqual({ problem: 'formula-error' })
+  })
+})

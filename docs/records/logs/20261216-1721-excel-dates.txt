@@ -1,0 +1,17 @@
+指令：PowerShell 透過 COM 讓 Excel 16.0（介面語言 1028 繁體中文）建立並存檔，再以 parseRoster 讀取（臨時腳本，量完已刪除）｜2026-12-16 17:21｜工具：PowerShell、Bash
+每格都是 2026/12/12，只有 hours 是 1.25
+
+default | Excel 顯示：2026/12/12 | 格式代碼 z=m/d/yy t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+yyyy/m/d | Excel 顯示：2026/12/12 | 格式代碼 z=m/d/yy t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+long | Excel 顯示：2026年12月12日 | 格式代碼 z=[$-F800]dddd\,\ mmmm\ dd\,\ yyyy t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+roc e/m/d | Excel 顯示：115/12/12 | 格式代碼 z=[$-404]e/m/d;@ t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+roc long | Excel 顯示：115年12月12日 | 格式代碼 z=[$-404]e"年"m"月"d"日";@ t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+roc ggge | Excel 顯示：中華民國115年12月12日 | 格式代碼 z=[$-404]ggge"年"m"月"d"日" t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+zh long | Excel 顯示：2026年12月12日 | 格式代碼 z=undefined t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+m/d | Excel 顯示：12月12日 | 格式代碼 z=m"月"d"日" t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+datetime | Excel 顯示：2026/12/12 0:00 | 格式代碼 z=yyyy/m/d\ h:mm t=d | 讀到：日期 → 2026-12-12、2026年12月12日、115年12月12日、December 12, 2026
+weekday | Excel 顯示：星期六 | 格式代碼 z=[$-404]aaaa;@ t=n | 讀到：weekday-only
+weekday short | Excel 顯示：週六 | 格式代碼 z=[$-404]aaa;@ t=n | 讀到：weekday-only
+dddd | Excel 顯示：Saturday | 格式代碼 z=dddd t=d | 讀到：weekday-only
+hours | Excel 顯示：30:00 | 格式代碼 z=[h]:mm t=d | 讀到：文字「30:00」
+error | Excel 顯示：#N/A | 格式代碼 z=General t=e | 讀到：formula-error

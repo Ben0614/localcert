@@ -44,14 +44,14 @@
 
 | 位置 | 責任 |
 |---|---|
-| `components/StepIndicator.vue`、`FileUpload.vue` | 共用的步驟指示與選檔 |
+| `components/StepIndicator.vue`、`FileUpload.vue`、`ColumnSelect.vue` | 共用的步驟指示、選檔與欄位選單 |
 | `components/TemplateStep.vue`、`RosterStep.vue`、`CheckStep.vue`、`PreviewStep.vue`、`GenerateStep.vue`、`MockSendPanel.vue` | 各步驟的畫面 |
 | `utils/uploadFile.ts` | 檔案檢查、可預期錯誤的類別與通用錯誤訊息 |
 | `utils/template.ts` | 偵測變數、產生一份證書、取得預覽段落 |
 | `utils/roster.ts`、`utils/formatDate.ts` | 讀取名單、清理儲存格、日期寫法 |
 | `utils/checkRoster.ts` | 預檢規則 |
 | `utils/fileName.ts` | 檔名清理與撞名處理 |
-| `utils/generateZip.ts`、`utils/mockSend.ts` | 批次產生、模擬寄送 |
+| `utils/generateZip.ts`、`utils/mockSend.ts`、`utils/downloadFile.ts` | 批次產生、模擬寄送、下載檔案 |
 
 `utils` 不引用 store 或元件，並明確 `import` 需要的套件，Vitest 才能直接執行。
 
@@ -59,10 +59,11 @@
 
 ```ts
 type Cell = { text: string } | { date: Date } | { problem: 'formula-error' | 'weekday-only' }
-interface RosterRow { id: number, rowNumber: number, cells: Record<string, Cell>, confirmedDistinct: boolean }
+interface RosterRow { id: number, rowNumber: number, cells: Cell[], confirmedDistinct: boolean }
 ```
 
 - 顯示文字由 `Cell` 與日期寫法計算，所以切換寫法不會蓋掉手動修改的內容。就地修改後，該格變成 `{ text }`。
+- `cells` 的順序與欄名相同，變數對應也記錄欄位位置。不用欄名當鍵，避免欄名剛好是 `constructor` 這類物件內建名稱時出錯。
 - `id` 在讀取時指定且不變，作為 `v-for` 的 key；移除一列後，輸入框才不會對錯人。
 - 重複比對使用所有欄位的顯示文字。
 
