@@ -1,0 +1,36 @@
+{
+  "name": "localcert",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "serve .output/public",
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "@pinia/nuxt": "^1.0.3",
+    "docxtemplater": "^3.71.3",
+    "jszip": "^3.10.2",
+    "nuxt": "^4.7.1",
+    "pinia": "^4.1.0",
+    "pizzip": "^3.3.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-latest/xlsx-latest.tgz"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "serve": "^14.2.8",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.2"
+  }
+}
