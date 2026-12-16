@@ -217,3 +217,14 @@
   - AI 把註解放在範本根層，被 ESLint 的 `vue/no-multiple-template-root` 擋下，移到元素內後通過
   - 沒有處理的項目：變數跨兩個段落時，預覽仍顯示 `{姓名`，證書本身正確；`xlsx-latest` 網址與 CSP 由我另外決定
 - **證據檔案**：`logs/20261216-1818-test.txt`（153 項）、`logs/20261216-1818-test-e2e.txt`（20 項）、`logs/20261216-1818-lint.txt`、`logs/20261216-1818-typecheck.txt`
+
+## 21. SheetJS 改用固定版本網址
+
+- **日期**：2026-12-16
+- **情境**：`/code-review` 指出 `xlsx-latest` 的內容會隨新版變動
+- **我的要求**：改用固定版本
+- **AI 原本的產出**：依 `CLAUDE.md` 原本指定的 `xlsx-latest.tgz` 安裝
+- **問題或決定**：鎖定檔記錄了目前檔案的雜湊值，SheetJS 更新後，其他人執行 `npm ci` 可能失敗。這是推論，因為目前還沒有新版，無法重現
+- **最後怎麼處理**：`package.json`、`package-lock.json` 與 `CLAUDE.md` 改成 `xlsx-0.20.3.tgz`。兩個網址的檔案雜湊值相同，安裝內容沒有改變，重跑檢查全部通過。`check-xlsx.mjs` 屬於不得修改的強制規則，提示文字仍是舊網址，阻擋功能不受影響
+- **其他**：AI 在 `/security-review` 提到沒有設定 CSP，這不是漏洞。我決定這次不加，寫進 README 的後續項目
+- **證據檔案**：`logs/20261216-1907-xlsx-fixed-url.txt`、`logs/20261216-1907-test.txt`、`logs/20261216-1907-test-e2e.txt`

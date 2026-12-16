@@ -71,7 +71,7 @@ routeRules: {
 - **防 XSS**：Excel 內容一律用 `{{ }}` 文字插值顯示，**禁止使用 `v-html`**
 - **檔案檢查**：限制副檔名（.docx、.xlsx），並檢查檔頭是否為 zip 格式（`PK` 簽章）；部分電腦上瀏覽器回報的 MIME 類型可能是空的，不能只靠 MIME 判斷；限制檔案大小（例如 5 MB）；docx 本質上是 zip，要防過大或壓縮炸彈；解析失敗時顯示友善錯誤訊息，不顯示原始錯誤堆疊
 - **docxtemplater 只用預設的簡單變數替換**，不使用 angular-expressions 等可執行表達式的解析器
-- **SheetJS 不要用 npm 上的 `xlsx@0.18.5`**（有已知漏洞 CVE-2023-30533 等），請從官方 CDN 安裝修補後的版本：`npm i https://cdn.sheetjs.com/xlsx-latest/xlsx-latest.tgz`
+- **SheetJS 不要用 npm 上的 `xlsx@0.18.5`**（有已知漏洞 CVE-2023-30533 等），請從官方 CDN 安裝修補後的版本：`npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`
 - **不得把任何金鑰、密碼寫進程式碼**；本專案不應需要任何金鑰
 - 下載檔名要清理（移除 `/ \ : * ? " < > |` 等字元），避免路徑問題
 

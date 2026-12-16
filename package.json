@@ -22,7 +22,7 @@
     "pizzip": "^3.3.0",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-latest/xlsx-latest.tgz"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
