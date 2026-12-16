@@ -83,13 +83,15 @@ routeRules: {
 ## 開發流程
 
 1. **需求規劃**：用 Superpowers 的 brainstorming 釐清需求，結果寫成 `docs/plan.md`
-2. **規格**：用 OpenSpec（`/opsx:propose`）依 `docs/plan.md` 寫規格與任務清單，確認後才實作
-3. **實作**：用 `/opsx:apply` 依 OpenSpec 的任務清單實作。不要另外再產生一份 Superpowers 實作計畫，任務清單只以 OpenSpec 為準
+2. **規格**：用 OpenSpec 的 `/openspec-propose` 依 `docs/plan.md` 寫規格與任務清單，確認後才實作
+3. **實作**：用 `/openspec-apply-change` 依 OpenSpec 的任務清單實作。不要另外再產生一份 Superpowers 實作計畫，任務清單只以 OpenSpec 為準
 4. **E2E 測試**：用 Playwright 為核心流程寫 E2E 測試，至少涵蓋一條正常流程和一條異常流程
 5. **審查**：`/code-review` 檢查正確性，`/security-review` 檢查資安
 6. **QA 錄影**：用 Playwright 開啟錄影，跑一次完整 QA，影片與測試計畫保留在 `docs/qa/`
 7. **程式碼品質**：我會自己用 SonarQube 掃描，再把要處理的問題交給你修正；修正前後的報告保留在 `docs/quality/`
 8. **README、合併、commit 與 push**
+
+OpenSpec 以 2.4.1 版為準，skills 安裝在使用者家目錄，不在專案內。換電腦時先執行 `openspec init --tools claude --scope global`。若版本不同、找不到上述名稱，請使用對應 propose、apply 的 skill 或指令。
 
 ## 工作方式
 

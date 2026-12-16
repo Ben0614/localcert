@@ -367,4 +367,3 @@ store 保存：目前步驟、範本（檔名、位元組、變數）、名單�
 ## 11. 依據
 
 - 探測輸出與腳本：`docs/records/logs/20261216-1607-design-probe.txt`、`docs/records/logs/20261216-1613-design-probe-review.txt`、`docs/records/logs/20261216-1626-design-probe-review2.txt`、`docs/records/logs/20261216-1640-design-probe-review3.txt`
-- `CLAUDE.md` 寫的 `/opsx:propose`，在本機的實際指令是 `/openspec-propose`（見 `docs/records/ai-log.md` 第 3 筆）
