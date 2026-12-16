@@ -1,0 +1,8 @@
+指令：npm run lint｜時間：2026-12-16 15:43:00｜工具：Bash｜備註：基準紀錄
+
+
+> lint
+> eslint .
+
+
+exit code：0

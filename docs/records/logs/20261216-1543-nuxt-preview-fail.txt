@@ -1,0 +1,45 @@
+指令：npx nuxi preview｜時間：2026-12-16 15:43:41｜工具：Bash｜備註：重現骨架階段遇到的問題，靜態輸出由前一個 E2E 產生
+
+▲ Port 3000 is in use, using port 3002 instead.
+
+│ ╭── Previewing Nuxt app ─────────────────────────────────────────────────╮
+│ │                                                                        │
+│ │  You are previewing a Nuxt app. In production, do not use this CLI.    │
+│ │  Instead, run node server/index.mjs directly.                          │
+│ │                                                                        │
+│ │  Node.js:           v24.11.0                                           │
+│ │  Deploy target:     node-server                                        │
+│ │  Working directory: .output                                            │
+│ │                                                                        │
+│ ╰────────────────────────────────────────────────────────────────────────╯
+◆ Running node server/index.mjs in .output
+node:internal/modules/cjs/loader:1423
+  throw err;
+  ^
+
+Error: Cannot find module 'C:\Users\cba24\Desktop\面試\localcert\.output\server\index.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1420:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1058:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1063:22)
+    at Module._load (node:internal/modules/cjs/loader:1226:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:244:24)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.11.0
+[error] The command `node server/index.mjs` exited with a non-zero status (1)
+  at ExecProcess._waitForOutput (/C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/tinyexec/dist/main.mjs:308:122)
+  at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+  at async run (/C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/cli/dist/preview-CCoZht4z.mjs:267:4)
+  at async Object.run (/C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/cli/dist/index.mjs:51:12)
+  at async runCommand (/C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/cli/dist/_shared-QPkcSZ7j.mjs:312:47)
+  at async runCommand (/C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/cli/dist/_shared-QPkcSZ7j.mjs:295:5)
+  at async runMain (/C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/cli/dist/_shared-QPkcSZ7j.mjs:503:10)
+  at async runMain (/C:/Users/cba24/Desktop/%E9%9D%A2%E8%A9%A6/localcert/node_modules/@nuxt/cli/dist/index.mjs:115:3) 
+
+
+exit code：1

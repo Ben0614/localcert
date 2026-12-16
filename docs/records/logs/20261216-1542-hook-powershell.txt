@@ -1,0 +1,6 @@
+指令：npm i xlsx --dry-run｜時間：2026-12-16 15:42｜工具：PowerShell
+
+PreToolUse:PowerShell hook error: [node "$CLAUDE_PROJECT_DIR/.claude/hooks/check-xlsx.mjs"]: 已阻擋：不得從 npm 安裝 xlsx（0.18.5 含 CVE-2023-30533）。
+請改用官方 CDN 的修補版：npm i https://cdn.sheetjs.com/xlsx-latest/xlsx-latest.tgz
+
+結果：已阻擋，npm 沒有執行（hook 在指令執行前攔截，輸出由 Claude Code 回傳，由 Claude 轉存成本檔）

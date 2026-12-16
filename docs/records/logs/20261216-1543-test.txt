@@ -1,0 +1,17 @@
+指令：npm run test｜時間：2026-12-16 15:43:03｜工具：Bash
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/cba24/Desktop/面試/localcert
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:43:04
+   Duration  241ms (import 57%, tests 25%, transform 11%, worker 7%)
+
+
+exit code：0
