@@ -88,7 +88,7 @@ npm run sonar
 - **不使用 Web Worker**：產生時每 50 毫秒讓出一次主執行緒。實測 500 人約 1.4～4.4 秒，期間畫面持續更新
 - **SheetJS 從官方 CDN 安裝**：npm 上的 `xlsx` 有已知漏洞
 
-規格與設計見 [openspec/changes/add-certificate-generator](openspec/changes/add-certificate-generator)，AI 協作過程見 [docs/records/ai-log.md](docs/records/ai-log.md)。
+規格見 [openspec/specs](openspec/specs)，提案、設計與任務清單見[已封存的變更](openspec/changes/archive/2026-12-16-add-certificate-generator)，AI 協作過程見 [docs/records/ai-log.md](docs/records/ai-log.md)。
 
 ## 已知限制
 
