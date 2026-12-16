@@ -150,6 +150,23 @@ describe('讀取儲存格', () => {
     expect(parseCell(12, '"aaa"0')).toEqual({ text: 'aaa12' })
   })
 
+  it('方括號中的內容不會影響日期與星期的判斷', () => {
+    expect(getCellText(parseCell(DATE, '[$-404]yyyy/m/d'), 'iso')).toBe('2026-12-12')
+    expect(parseCell(DATE, '[$-404]aaaa')).toEqual({ problem: 'weekday-only' })
+  })
+
+  it.each([
+    ['[', DATE],
+    ['[$-', 12],
+  ])('格式代碼有大量未成對的「%s」時不會卡住', (text, value) => {
+    const bytes = makeRoster([['姓名'], [{ value, format: text.repeat(100_000) }]])
+    const start = performance.now()
+    // 不論接受或拒絕，都不能讓頁面卡住
+    try { parse(bytes) }
+    catch { /* 格式代碼不完整，可能會被擋下 */ }
+    expect(performance.now() - start).toBeLessThan(2000)
+  })
+
   it('移除不完整的 Unicode 字元，保留完整的罕用字', () => {
     expect(cleanText('王\uD83D小\uDE00明')).toBe('王小明')
     expect(cleanText('𠮷野👩\u200D🎓')).toBe('𠮷野👩\u200D🎓')

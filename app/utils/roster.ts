@@ -45,7 +45,7 @@ function isBlank(cell: Cell): boolean {
 /** 依 Excel 格式代碼判斷儲存格顯示的是日期、星期，還是其他內容 */
 function classifyFormat(format: string): 'date' | 'weekday' | 'other' {
   // 移除引號、跳脫字元與方括號的內容，只留下真正的格式代碼
-  const code = format.replace(/"[^"]*"|\\.|\[[^\]]*\]/g, '').toLowerCase()
+  const code = format.replace(/"[^"]*"|\\.|\[[^[\]]*\]/g, '').toLowerCase()
   if (/[ye]/.test(code) || /(?<!d)d{1,2}(?!d)/.test(code)) return 'date'
   return /d{3}|a{3}/.test(code) ? 'weekday' : 'other'
 }
@@ -58,7 +58,7 @@ function classifyFormat(format: string): 'date' | 'weekday' | 'other' {
 function formatValue(value: number | string, format: string): string {
   // 有專門給負數的段落時，Excel 不會自動加負號
   const general = XLSX.SSF.format('General', typeof value === 'number' && format.includes(';') ? Math.abs(value) : value)
-  const literal = format.replace(/"[^"]*"|\\.|\[\$-[^\]]*\]|General/gi, (match) => {
+  const literal = format.replace(/"[^"]*"|\\.|\[\$-[^[\]]*\]|General/gi, (match) => {
     if (match.startsWith('[')) return ''
     return typeof value === 'number' && /^general$/i.test(match) ? `"${general}"` : match
   })

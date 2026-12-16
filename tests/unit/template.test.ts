@@ -97,6 +97,15 @@ describe('拒絕會產生錯誤證書的檔案', () => {
     expect(parse(withField('一般文字')).variables).toEqual(['姓名', '課程', '日期'])
   })
 
+  it('有大量沒有結尾的屬性欄位標記時不會卡住', () => {
+    const bytes = editZip(sample, {
+      [DOCUMENT]: xml => xml.replace('</w:body>', `${'<w:dataBinding/>'.repeat(150_000)}</w:body>`),
+    })
+    const start = performance.now()
+    parse(bytes)
+    expect(performance.now() - start).toBeLessThan(2000)
+  })
+
   it.each([
     ['半形', '{姓名}'],
     ['全形', '｛姓名｝'],
@@ -106,6 +115,18 @@ describe('拒絕會產生錯誤證書的檔案', () => {
     })
     expect(() => parse(withWordArt(text))).toThrow('文字藝術師')
     expect(parse(withWordArt('結業證書')).variables).toEqual(['姓名', '課程', '日期'])
+  })
+
+  it.each([
+    ['docProps/app.xml', '處理文字'],
+    ['word/styles.xml', '檢查不支援的位置'],
+  ])('%s 有大量不完整的文字標記時不會卡住（%s）', (path) => {
+    const bytes = editZip(sample, { [path]: xml => xml + '<w:t '.repeat(50_000) })
+    const start = performance.now()
+    // 不論接受或拒絕，都不能讓頁面卡住
+    try { parse(bytes) }
+    catch { /* 檔案不完整，可能會被擋下 */ }
+    expect(performance.now() - start).toBeLessThan(2000)
   })
 
   it('內文不完整', () => {
@@ -124,6 +145,13 @@ describe('忽略文件屬性的括號', () => {
       'docProps/core.xml': xml => xml.replace('結業證書範本', title),
     }))
     expect(readText(renderCertificate(template, values))).toContain('王小明')
+  })
+
+  it('屬性有大量特殊字元時不會卡住', () => {
+    const bytes = editZip(sample, { 'docProps/core.xml': xml => xml + '>'.repeat(100_000) })
+    const start = performance.now()
+    parse(bytes)
+    expect(performance.now() - start).toBeLessThan(2000)
   })
 })
 

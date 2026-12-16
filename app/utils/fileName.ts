@@ -5,7 +5,7 @@ export function cleanFileName(name: string): string {
   const cleaned = name.normalize().replace(/[/\\:*?"<>|\p{Cc}]/gu, '').trim()
   // 用展開運算子截斷，才不會把罕用字切成一半
   const shortened = [...cleaned].slice(0, MAX_LENGTH).join('')
-  return shortened.replace(/[. ]+$/, '') || '證書'
+  return shortened.replace(/(?<![. ])[. ]+$/, '') || '證書'
 }
 
 /** 依序產生不重複的證書檔名。Windows 不分大小寫，所以用小寫比對 */

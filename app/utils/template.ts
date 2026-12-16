@@ -25,7 +25,7 @@ function openTemplate(bytes: Uint8Array): PizZip {
   const zip = new PizZip(bytes)
   for (const path of Object.keys(zip.files).filter(name => /^docProps\/.*\.xml$/.test(name))) {
     const xml = zip.file(path)!.asText()
-    zip.file(path, xml.replace(/>[^<]+</g, text => text.replace(/[{}｛｝]/g, '')))
+    zip.file(path, xml.replace(/>[^<]+/g, text => text.replace(/[{}｛｝]/g, '')))
   }
   return zip
 }
@@ -64,14 +64,17 @@ function readTags(text: string): string[] {
 function escapeTexts(zip: PizZip) {
   for (const path of Object.keys(zip.files).filter(name => name.endsWith('.xml'))) {
     const xml = zip.file(path)!.asText()
-    zip.file(path, xml.replace(/(<[wam]:t(?:\s[^>]*)?>)([^<]*)/g, (_, tag: string, text: string) => tag + text.replace(/>/g, '&gt;')))
+    zip.file(path, xml.replace(/(<[wam]:t(?:\s[^<>]*)?>)([^<]*)/g, (_, tag: string, text: string) => tag + text.replace(/>/g, '&gt;')))
   }
 }
 
 /** 綁定文件屬性的欄位，Word 開啟時會用屬性的內容蓋掉填好的文字 */
 function rejectBoundFields(xml: string) {
-  for (const [field] of xml.matchAll(/<w(?:15)?:dataBinding\b[\s\S]*?<\/w:sdt>/g)) {
-    const text = field.replace(/<[^>]*>/g, '')
+  // 最後一個結尾標記之後不可能再配對，先截掉，才不會每個開頭都往後找到檔尾
+  const end = '</w:sdt>'
+  const paired = xml.slice(0, xml.lastIndexOf(end) + end.length)
+  for (const [field] of paired.matchAll(/<w(?:15)?:dataBinding\b[\s\S]*?<\/w:sdt>/g)) {
+    const text = field.replace(/<[^<>]*>/g, '')
     if (/[{}]/.test(text)) {
       throw new UserError(`「${text.trim()}」放在 Word 的文件屬性欄位中，開啟證書時會被改掉。請刪除這個欄位，改成直接輸入文字`)
     }
@@ -92,7 +95,7 @@ function rejectUnsupportedParts(zip: PizZip, supported: string[]) {
   const others = Object.keys(zip.files).filter(path =>
     /^word\/.*\.xml$/.test(path) && !path.startsWith('word/glossary/') && !supported.includes(path))
   for (const path of others) {
-    const texts = zip.file(path)!.asText().matchAll(/<(?:w:t|a:t|c:v)(?:\s[^>]*)?>([^<]*)</g)
+    const texts = zip.file(path)!.asText().matchAll(/<(?:w:t|a:t|c:v)(?:\s[^<>]*)?>([^<]*)</g)
     if (/[{｛][^{}｛｝]+[}｝]/.test([...texts].map(match => match[1]).join(''))) {
       throw new UserError('有變數在不支援的位置（例如章節附註或圖表），請移到內文')
     }

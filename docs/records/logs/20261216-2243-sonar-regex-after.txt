@@ -1,0 +1,14 @@
+指令：npx vitest run tests/unit/template.test.ts tests/unit/roster.test.ts｜2026-12-16 22:44｜工具：Bash
+修正之後，同一組測試
+
+
+ RUN  v5.1.2 C:/Users/cba24/Desktop/面試/localcert
+
+
+ Test Files  2 passed (2)
+      Tests  90 passed (90)
+   Start at  22:44:13
+   Duration  1.03s (tests 58%, import 29%, transform 12%, worker 1%)
+
+
+exit code：0

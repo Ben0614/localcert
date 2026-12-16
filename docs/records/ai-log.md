@@ -250,3 +250,18 @@
 - **問題或決定**：先寫測試重現問題，再修正。第一版修正讓按鈕回到同一行，但提示折成「請先上傳 Word 範／本」，單獨剩一個字
 - **最後怎麼處理**：改為 `flex: 1`，並加上 `text-wrap: balance`。新增一項 E2E 測試檢查三個步驟，四支影片用最終樣式重錄並重新逐格檢查
 - **證據檔案**：`logs/20261216-1937-mobile-footer-before.txt`（修正前失敗）、`logs/20261216-1937-mobile-footer-after.txt`、`logs/20261216-1938-qa-video.txt`（第一版修正）、`logs/20261216-1943-qa-video.txt`（採用）、`../qa/test-plan.md`
+
+## 24. SonarQube 指出 4 個正規表示式可能變慢
+
+- **日期**：2026-12-16
+- **情境**：作者第一次執行 SonarQube 掃描，共 6 個問題：4 個正規表示式（S8786）、2 個 `tabindex`（S6845）。沒有漏洞
+- **我的要求**：修正 4 個正規表示式，2 個 `tabindex` 保留不改；之後同意一起修 `template.ts` 綁定欄位的同類問題
+- **AI 原本的產出**：4 個正規表示式在內容重複時會反覆回頭比對，處理時間隨長度的平方增加。ESLint、`/code-review` 與 `/security-review` 都沒有指出
+- **問題或決定**
+  - 從上傳流程實測，真正會卡住的是 2 個：範本的文件屬性與 Excel 的格式代碼，10 萬個字元各約 6.5 秒。影響是使用者自己的頁面卡住
+  - AI 一開始只單獨測正規表示式，就說 `template.ts:74` 會卡約 10 秒。改從上傳流程測試後更正：這種內容會先被 docxtemplater 當成無效檔案擋下。檔名那個最多 80 個字，也不受影響
+  - `tabindex` 是讓鍵盤使用者能捲動表格，拿掉會傷害無障礙，所以保留
+  - AI 另外從上傳流程量測，發現 4 處 SonarQube 與 `scslre` 都沒有指出的同類問題：範本的綁定欄位、處理文字、檢查不支援的位置，以及 Excel 的地區代碼。測試內容下約 12～28 秒
+  - 綁定欄位的第一版測試在修正前也會通過，沒有重現問題。原因是測試量太少，加大後才正確失敗
+- **最後怎麼處理**：實際會卡住的 6 處都先寫會失敗的測試，再修正；另外 2 處（檔名、`template.ts:74`）實際不會卡住，只改寫法。用專案內已有的 `scslre` 離線檢查，SonarQube 指出的 4 處不再被標記。作者重新掃描後，4 個都是 FIXED，2 個 `tabindex` 由作者標為 Accept 並寫上理由，沒有新問題；新版可靠性評等從 C 變成 A，覆蓋率從 76.8% 變成 77.1%
+- **證據檔案**：`../quality/2026-12-16-localcert-report-before.zip`、`../quality/2026-12-16-localcert-report-after.zip`、`logs/20261216-2243-sonar-regex-before.txt`（修正前失敗）、`logs/20261216-2243-sonar-regex-after.txt`、`logs/20261216-2248-databinding-before.txt`、`logs/20261216-2248-databinding-after.txt`、`logs/20261216-2250-regex-more-before.txt`、`logs/20261216-2250-regex-more-after.txt`、`logs/20261216-2251-test.txt`、`logs/20261216-2251-test-e2e.txt`

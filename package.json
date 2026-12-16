@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "qa:video": "playwright test --config playwright.qa.config.ts"
+    "qa:video": "playwright test --config playwright.qa.config.ts",
+    "sonar": "npm run test -- --coverage && npx --yes @sonar/scan@5.1.0"
   },
   "dependencies": {
     "@nuxt/eslint": "^1.17.0",
