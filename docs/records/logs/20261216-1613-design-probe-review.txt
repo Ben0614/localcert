@@ -1,0 +1,26 @@
+指令：node probe2.cjs（重現計畫審閱意見的探測腳本，內容附在最後）｜時間：2026-12-16 16:13｜工具：Bash
+
+sheetRows:502 實際 494 人，讀到 476 人；!ref A1:A502 !fullref A1:A520
+sheetRows:5001 實際 494 人，讀到 494 人；!ref A1:A520 !fullref undefined
+最遠一格有資料，sheetRows:5001 => A1:A520 undefined 7 ms
+
+日期 2026-12-12（序號 46368）
+m/d/yy => 文字 2026-12-12 | 底層 46368 | 格式代碼 m/d/yy
+yyyy/m/d => 文字 2026/12/12 | 底層 46368 | 格式代碼 yyyy/m/d
+yyyy"年"m"月"d"日" => 文字 2026年12月12日 | 底層 46368 | 格式代碼 yyyy"年"m"月"d"日"
+[$-404]e/m/d => 文字 2026/12/12 | 底層 46368 | 格式代碼 [$-404]e/m/d
+[$-404]e/m/d;@ => 文字 2026/12/12 | 底層 46368 | 格式代碼 [$-404]e/m/d;@
+[$-404]ggge"年"m"月"d"日" => 文字 ggg2026年12月12日 | 底層 46368 | 格式代碼 [$-404]ggge"年"m"月"d"日"
+[$-F800]dddd, mmmm dd, yyyy => 文字 Saturday, December 12, 2026 | 底層 46368 | 格式代碼 [$-F800]dddd, mmmm dd, yyyy
+exit code：0
+
+## 探測腳本
+const r=require('node:module').createRequire(process.cwd()+'/x.js');const X=r('xlsx'),PizZip=r('pizzip');
+const book=ws=>{const w=X.utils.book_new();X.utils.book_append_sheet(w,ws,'s');return X.write(w,{type:'buffer',bookType:'xlsx'})};
+const rows=[['姓名']];let people=0;for(let i=1;i<=520;i++){if(i%20===0)rows.push([]);else{rows.push(['學員'+i]);people++}}
+const b=book(X.utils.aoa_to_sheet(rows));
+for(const n of [502,5001]){const s=X.read(b,{sheetRows:n}).Sheets.s;console.log(`sheetRows:${n} 實際 ${people} 人，讀到`,X.utils.sheet_to_json(s).length,'人；!ref',s['!ref'],'!fullref',s['!fullref'])}
+const sp='xl/worksheets/sheet1.xml';const z=new PizZip(b);z.file(sp,z.file(sp).asText().replace('</sheetData>','<row r="1048576"><c r="XFD1048576"><v>1</v></c></row></sheetData>'));
+let t=performance.now();const s=X.read(z.generate({type:'nodebuffer'}),{sheetRows:5001}).Sheets.s;console.log('最遠一格有資料，sheetRows:5001 =>',s['!ref'],s['!fullref'],Math.round(performance.now()-t),'ms');
+console.log('\n日期 2026-12-12（序號 46368）');
+for(const f of ['m/d/yy','yyyy/m/d','yyyy"年"m"月"d"日"','[$-404]e/m/d','[$-404]e/m/d;@','[$-404]ggge"年"m"月"d"日"','[$-F800]dddd, mmmm dd, yyyy']){const w=X.utils.aoa_to_sheet([[46368]]);w.A1.z=f;const c=X.read(book(w),{dateNF:'yyyy-mm-dd',cellNF:true}).Sheets.s.A1;console.log(f,'=> 文字',c.w,'| 底層',c.v,'| 格式代碼',c.z)}

@@ -1,0 +1,46 @@
+指令：node probe4.cjs（重現第三次計畫審閱意見，內容附在最後）｜時間：2026-12-16 16:40｜工具：Bash
+
+## 1、2 瀏覽器（現有的 .output/public，沒有重新建置）
+/ 對外請求 ["http://local.adguard.org/?ts=1797408422245&type=content-script&dmn=127.0.0.1:1558&url=http","http://local.adguard.org/?ts=1797408422245&name=AdGuard%20Extra&name=AdGuard%20Popup%20Blo"]
+/ sessionStorage API function [{"name":"vue-router:scroll","value":"{}"}]
+/ localStorage []
+/ storageState {"cookies":[],"origins":[]}
+/app 對外請求 ["http://local.adguard.org/?ts=1797408422245&type=content-script&dmn=127.0.0.1:1558&url=http","http://local.adguard.org/?ts=1797408422245&name=AdGuard%20Extra&name=AdGuard%20Popup%20Blo"]
+/app sessionStorage API function [{"name":"vue-router:scroll","value":"{}"}]
+/app localStorage []
+/app storageState {"cookies":[],"origins":[]}
+
+## 3 文件屬性中的括號
+茲證明{姓名 移除屬性括號 false => 丟錯 unclosed_tag @docProps/core.xml
+茲證明{姓名 移除屬性括號 true => 成功；標題 茲證明姓名
+{#姓名} 移除屬性括號 false => 丟錯 unclosed_loop @docProps/core.xml
+{#姓名} 移除屬性括號 true => 成功；標題 #姓名
+{姓名} 移除屬性括號 false => 成功；標題 王
+{姓名} 移除屬性括號 true => 成功；標題 姓名
+
+## 6 時數與星期
+[h]:mm => t=d w=30:00 v=1900-01-01T06:00:00.000Z
+h:mm => t=d w=18:00 v=1899-12-31T18:00:00.000Z
+[$-404]aaaa => t=n w=$aaaa v=46368
+dddd => t=d w=Saturday v=2026-12-12T00:00:00.000Z
+yyyy"年"m"月" => t=d w=2026年12月 v=2026-12-12T00:00:00.000Z
+m/d/yy h:mm => t=d w=12/12/26 18:00 v=2026-12-12T18:00:00.000Z
+0.00 => t=n w=46368.00 v=46368
+exit code：0
+
+## 探測腳本
+const r=require('node:module').createRequire(process.cwd()+'/x.js');const fs=require('fs'),http=require('http'),path=require('path');
+const X=r('xlsx'),PizZip=r('pizzip'),D=r('docxtemplater'),{chromium}=r('@playwright/test');
+(async()=>{
+console.log('## 1、2 瀏覽器（現有的 .output/public，沒有重新建置）');
+const root=path.resolve('.output/public');const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'};
+const srv=http.createServer((q,s)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
+await new Promise(k=>srv.listen(0,'127.0.0.1',k));const base='http://127.0.0.1:'+srv.address().port;
+let br;try{br=await chromium.launch();for(const p of ['/','/app']){const ctx=await br.newContext();const pg=await ctx.newPage();const ext=new Set();pg.on('request',q=>{if(!q.url().startsWith(base))ext.add(q.url().slice(0,90))});await pg.goto(base+p);await pg.waitForTimeout(1500);
+console.log(p,'對外請求',JSON.stringify([...ext]));console.log(p,'sessionStorage API',typeof pg.sessionStorage?.items, pg.sessionStorage?.items?JSON.stringify(await pg.sessionStorage.items()):'');console.log(p,'localStorage',pg.localStorage?.items?JSON.stringify(await pg.localStorage.items()):'');
+const st=await ctx.storageState({indexedDB:true});console.log(p,'storageState',JSON.stringify(st));await ctx.close()}}catch(e){console.log('瀏覽器測試錯誤',e.message.slice(0,300))}finally{await br?.close();srv.close()}
+console.log('\n## 3 文件屬性中的括號');const b=fs.readFileSync('public/samples/certificate-template.docx');const core='docProps/core.xml';
+const strip=z=>{for(const k of Object.keys(z.files))if(/^docProps\/.*\.xml$/.test(k))z.file(k,z.file(k).asText().replace(/>[^<]+</g,s=>s.replace(/[{}]/g,'')));return z};
+for(const title of ['茲證明{姓名','{#姓名}','{姓名}'])for(const fix of [false,true]){const z=new PizZip(b);z.file(core,z.file(core).asText().replace('結業證書範本',title));try{const d=new D(fix?strip(z):z,{errorLogging:false});d.render({姓名:'王',課程:'c',日期:'d'});console.log(title,'移除屬性括號',fix,'=> 成功；標題',d.getZip().file(core).asText().match(/<dc:title>(.*?)<\/dc:title>/)[1])}catch(e){console.log(title,'移除屬性括號',fix,'=> 丟錯',(e.properties?.errors||[e]).map(q=>q.properties?.id+' @'+q.properties?.file).join())}}
+console.log('\n## 6 時數與星期');for(const [f,v] of [['[h]:mm',1.25],['h:mm',0.75],['[$-404]aaaa',46368],['dddd',46368],['yyyy"年"m"月"',46368],['m/d/yy h:mm',46368.75],['0.00',46368]]){const w=X.utils.aoa_to_sheet([[v]]);w.A1.z=f;const k=X.utils.book_new();X.utils.book_append_sheet(k,w,'s');const c=X.read(X.write(k,{type:'buffer',bookType:'xlsx'}),{cellDates:true,cellNF:true}).Sheets.s.A1;console.log(f,'=> t='+c.t,'w='+c.w,'v='+(c.v instanceof Date?c.v.toISOString():c.v))}
+})()
