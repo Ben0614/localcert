@@ -1,0 +1,5 @@
+指令：npm run lint｜時間：2026-12-17 11:08｜工具：Bash
+
+> lint
+> eslint .
+

@@ -1,0 +1,14 @@
+指令：npm run test｜時間：2026-12-17 11:09｜工具：Bash
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 <專案資料夾>
+
+
+ Test Files  9 passed (9)
+      Tests  160 passed (160)
+   Start at  11:09:32
+   Duration  3.65s (import 58%, tests 34%, transform 6%, worker 3%)
+
