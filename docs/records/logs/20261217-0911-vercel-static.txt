@@ -1,0 +1,11 @@
+指令：curl 檢查 https://localcert.vercel.app 的回應｜2026-12-17 09:11｜工具：Bash
+main 66ab39a 部署後。部署前 /app 的標頭有 x-powered-by: Nuxt，代表由伺服器函式回應
+
+HTTP/2 200  / x-powered-by= type=text/html; charset=utf-8
+HTTP/2 200  /app x-powered-by= type=text/html; charset=utf-8
+HTTP/2 200  /app/ x-powered-by= type=text/html; charset=utf-8
+HTTP/2 404  /App x-powered-by= type=text/html; charset=utf-8
+HTTP/2 200  /samples/certificate-template.docx x-powered-by= type=application/vnd.openxmlformats-officedocument.wordprocessingml.document
+HTTP/2 200  /samples/students-ok.xlsx x-powered-by= type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+HTTP/2 200  /samples/students-error.xlsx x-powered-by= type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+HTTP/2 404  /no-such-page x-powered-by= type=text/html; charset=utf-8
