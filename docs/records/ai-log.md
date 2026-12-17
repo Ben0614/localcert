@@ -265,3 +265,13 @@
   - 綁定欄位的第一版測試在修正前也會通過，沒有重現問題。原因是測試量太少，加大後才正確失敗
 - **最後怎麼處理**：實際會卡住的 6 處都先寫會失敗的測試，再修正；另外 2 處（檔名、`template.ts:74`）實際不會卡住，只改寫法。用專案內已有的 `scslre` 離線檢查，SonarQube 指出的 4 處不再被標記。作者重新掃描後，4 個都是 FIXED，2 個 `tabindex` 由作者標為 Accept 並寫上理由，沒有新問題；新版可靠性評等從 C 變成 A，覆蓋率從 76.8% 變成 77.1%
 - **證據檔案**：`../quality/2026-12-16-localcert-report-before.zip`、`../quality/2026-12-16-localcert-report-after.zip`、`logs/20261216-2243-sonar-regex-before.txt`（修正前失敗）、`logs/20261216-2243-sonar-regex-after.txt`、`logs/20261216-2248-databinding-before.txt`、`logs/20261216-2248-databinding-after.txt`、`logs/20261216-2250-regex-more-before.txt`、`logs/20261216-2250-regex-more-after.txt`、`logs/20261216-2251-test.txt`、`logs/20261216-2251-test-e2e.txt`
+
+## 25. 線上版不是純靜態網站
+
+- **日期**：2026-12-17
+- **情境**：作者把專案部署到 Vercel 後，請 AI 檢查 README 是否需要更新
+- **我的要求**：檢查 README 等文件；確認後合併並重新部署
+- **AI 原本的產出**：README 寫「放到靜態網站空間即可使用，不需要後端」，但沒有說明在 Vercel 要指定建置指令
+- **問題或決定**：線上 `/app` 的回應標頭有 `x-powered-by: Nuxt`，代表由伺服器函式回應。原因是 Vercel 預設執行 `nuxt build`；在本機模擬 Vercel 環境，會產生 3 個伺服器函式，改用 `nuxt generate` 則是 0 個。名單沒有因此上傳，部署前後的 E2E 都通過
+- **最後怎麼處理**：新增 `vercel.json` 指定 `npm run generate`，README 補上線上網址與原因。重新部署後確認頁面都是靜態檔案，並對線上版執行 21 項 E2E，全部通過
+- **證據檔案**：`logs/20261217-0911-vercel-static.txt`、`logs/20261217-0911-test-e2e-live.txt`
